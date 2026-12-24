@@ -67,5 +67,5 @@ export function useStore() {
 
   const update = (f: (d: Data) => Partial<Data>) => setData((d) => ({ ...d, ...f(d) }));
   const restore = (d: Data) => { setLocked(false); setData(d); };
-  return { data, update, restore, error };
+  return { data, setData, update, restore, error, locked };
 }

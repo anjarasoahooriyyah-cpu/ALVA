@@ -1,6 +1,8 @@
 import { ChangeEvent, CSSProperties, FormEvent, ReactNode, useEffect, useState } from 'react';
 import { PRAYERS, dayKey, mondayOf, schoolDay, weekLetter } from './logic';
 import { Data, parseData, useStore } from './store';
+import Account from './Account';
+import { useSync } from './sync';
 
 const GOAL = 1500;
 
@@ -21,7 +23,8 @@ function useNow() {
 }
 
 export default function App() {
-  const { data, update, restore, error } = useStore();
+  const { data, setData, update, restore, error, locked } = useStore();
+  const cloud = useSync(data, setData, !locked);
   const [message, setMessage] = useState('');
   const now = useNow();
   const today = dayKey(now);
@@ -175,6 +178,8 @@ export default function App() {
             </form>
           </Card>
 
+          <Account {...cloud} />
+
           <Card title="Réglages" wide>
             <label><input type="checkbox" checked={theme.light} onChange={(e) => setTheme({ light: e.target.checked })} /> Mode clair</label>
             <label className="stack">Transparence du verre
@@ -189,7 +194,7 @@ export default function App() {
               <button onClick={exportData}>Exporter mes données</button>
               <label className="file">Restaurer<input type="file" accept="application/json,.json" onChange={importData} /></label>
             </div>
-            <small>Tes données restent sur cet appareil. Le fichier exporté n'est pas chiffré.</small>
+            <small>{cloud.session ? 'Tes données sont sur cet appareil et dans ton compte.' : 'Sans compte, tes données restent sur cet appareil.'} Le fichier exporté n'est pas chiffré.</small>
             {message && <p role="status">{message}</p>}
           </Card>
         </div>

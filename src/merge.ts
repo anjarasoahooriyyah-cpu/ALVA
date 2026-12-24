@@ -1,0 +1,60 @@
+import type { Data, Homework } from './store';
+
+/**
+ * Fusion à trois : `base` = dernier état commun avec le serveur.
+ * Ce qui n'a changé que d'un côté est gardé, y compris les suppressions et les décochages.
+ */
+const same = (a: unknown, b: unknown): boolean => {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+  const x = a as Record<string, unknown>, y = b as Record<string, unknown>;
+  const keys = Object.keys(x);
+  return keys.length === Object.keys(y).length && keys.every((k) => k in y && same(x[k], y[k]));
+};
+
+function value<T>(base: T, local: T, remote: T): T {
+  if (same(local, base)) return remote;
+  return local; // modifié ici (ou des deux côtés) : l'appareil utilisé l'emporte
+}
+
+function record<T>(base: Record<string, T>, local: Record<string, T>, remote: Record<string, T>, f: (b: T | undefined, l: T | undefined, r: T | undefined) => T | undefined): Record<string, T> {
+  const out: Record<string, T> = {};
+  for (const k of new Set([...Object.keys(local), ...Object.keys(remote)])) {
+    const v = f(base[k], local[k], remote[k]);
+    if (v !== undefined) out[k] = v;
+  }
+  return out;
+}
+
+const list = (b: string[] = [], l: string[] = [], r: string[] = []) =>
+  [...new Set([...r, ...l])].filter((x) => (l.includes(x) === b.includes(x) ? r.includes(x) : l.includes(x)));
+
+const water = (b: number[] = [], l: number[] = [], r: number[] = []) => {
+  if (same(l, b)) return r;
+  if (same(r, b) || same(l, r)) return l;
+  return [...r, ...l.slice(b.length)]; // ajouts faits sur les deux appareils
+};
+
+const count = (b = 0, l = 0, r = 0) => (l === b ? r : r === b || l === r ? l : Math.max(0, l + r - b));
+
+function homework(base: Homework[], local: Homework[], remote: Homework[]): Homework[] {
+  const index = (a: Homework[]) => Object.fromEntries(a.map((h) => [h.id, h]));
+  return Object.values(record(index(base), index(local), index(remote), value));
+}
+
+export function merge(base: Data, local: Data, remote: Data): Data {
+  return {
+    version: 1,
+    water: record(base.water, local.water, remote.water, water),
+    sign: record(base.sign, local.sign, remote.sign, value),
+    prayers: record(base.prayers, local.prayers, remote.prayers, list),
+    prayerPause: value(base.prayerPause, local.prayerPause, remote.prayerPause),
+    tasbih: record(base.tasbih, local.tasbih, remote.tasbih, count),
+    homework: homework(base.homework, local.homework, remote.homework),
+    noClass: record(base.noClass, local.noClass, remote.noClass, value),
+    swapWeek: value(base.swapWeek, local.swapWeek, remote.swapWeek),
+    theme: value(base.theme, local.theme, remote.theme),
+  };
+}
+
+export const sameData = same;
