@@ -9,8 +9,11 @@ YOUR SPACE. YOUR EVOLUTION.
 
 - Compte par e-mail et synchronisation (Supabase, sans chiffrement de bout en bout)
 
+- Horaires de prière (bibliothèque Adhan, calcul local) et fenêtre de Tahajjud
+- Tasbih en 3D (Three.js), séquences, apparences, historique
+
 ## Pas encore fait
-Suppression du compte, autres langues d'interface, notifications, météo, horaires de prière, tasbih et verre 3D, et les autres modules du cahier des charges.
+Suppression du compte, autres langues d'interface, notifications, météo, verre d'eau 3D, et les autres modules du cahier des charges.
 
 ## Développement
 `npm ci`, puis `npm run dev`, `npm test`, `npm run build`.

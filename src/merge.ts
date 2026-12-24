@@ -1,4 +1,4 @@
-import type { Data, Homework } from './store';
+import type { Data } from './store';
 
 /**
  * Fusion à trois : `base` = dernier état commun avec le serveur.
@@ -37,20 +37,25 @@ const water = (b: number[] = [], l: number[] = [], r: number[] = []) => {
 
 const count = (b = 0, l = 0, r = 0) => (l === b ? r : r === b || l === r ? l : Math.max(0, l + r - b));
 
-function homework(base: Homework[], local: Homework[], remote: Homework[]): Homework[] {
-  const index = (a: Homework[]) => Object.fromEntries(a.map((h) => [h.id, h]));
+function items<T extends { id: string }>(base: T[], local: T[], remote: T[]): T[] {
+  const index = (a: T[]) => Object.fromEntries(a.map((h) => [h.id, h]));
   return Object.values(record(index(base), index(local), index(remote), value));
 }
 
 export function merge(base: Data, local: Data, remote: Data): Data {
   return {
+    ...remote, // garde les champs ajoutés par une version plus récente
     version: 1,
     water: record(base.water, local.water, remote.water, water),
     sign: record(base.sign, local.sign, remote.sign, value),
     prayers: record(base.prayers, local.prayers, remote.prayers, list),
     prayerPause: value(base.prayerPause, local.prayerPause, remote.prayerPause),
     tasbih: record(base.tasbih, local.tasbih, remote.tasbih, count),
-    homework: homework(base.homework, local.homework, remote.homework),
+    homework: items(base.homework, local.homework, remote.homework),
+    sequences: items(base.sequences, local.sequences, remote.sequences),
+    sessions: items(base.sessions, local.sessions, remote.sessions),
+    looks: items(base.looks, local.looks, remote.looks),
+    look: value(base.look, local.look, remote.look),
     noClass: record(base.noClass, local.noClass, remote.noClass, value),
     swapWeek: value(base.swapWeek, local.swapWeek, remote.swapWeek),
     theme: value(base.theme, local.theme, remote.theme),

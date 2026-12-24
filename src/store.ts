@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 
+import type { Sequence } from './dhikr';
+import type { Look } from './tasbih3d';
+
 export interface Homework { id: string; subject: string; title: string; due: string; done: boolean }
 export interface Data {
   version: 1;
@@ -9,13 +12,17 @@ export interface Data {
   prayerPause: boolean;
   tasbih: Record<string, number>;
   homework: Homework[];
+  sequences: Sequence[];
+  sessions: { id: string; day: string; name: string; total: number }[];
+  looks: { id: string; name: string; look: Look }[];
+  look: Look | null;
   noClass: Record<string, boolean>;
   swapWeek: boolean;
   theme: { light: boolean; opacity: number; violet: string; accent: string };
 }
 
 export const EMPTY: Data = {
-  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], noClass: {}, swapWeek: false,
+  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], sequences: [], sessions: [], looks: [], look: null, noClass: {}, swapWeek: false,
   theme: { light: false, opacity: 0.35, violet: '#7b3fd1', accent: '#e3a13b' },
 };
 
@@ -29,6 +36,7 @@ export function parseData(text: string): Data {
   for (const [k, ref] of Object.entries(EMPTY)) {
     const v = raw[k];
     if (v === undefined) continue;
+    if (ref === null) { if (v !== null && !isObject(v)) throw new Error('format'); continue; }
     if (Array.isArray(ref) ? !Array.isArray(v) : isObject(ref) ? !isObject(v) : typeof v !== typeof ref) throw new Error('format');
   }
   const data = raw as Partial<Data>;

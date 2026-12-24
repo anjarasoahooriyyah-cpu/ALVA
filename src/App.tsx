@@ -2,6 +2,9 @@ import { ChangeEvent, CSSProperties, FormEvent, ReactNode, useEffect, useState }
 import { PRAYERS, dayKey, mondayOf, schoolDay, weekLetter } from './logic';
 import { Data, parseData, useStore } from './store';
 import Account from './Account';
+import Tasbih from './Tasbih';
+import Times, { hm, ready, usePlace } from './Times';
+import { prayerTimes } from './prayer';
 import { useSync } from './sync';
 
 const GOAL = 1500;
@@ -48,6 +51,8 @@ export default function App() {
   const [message, setMessage] = useState('');
   const now = useNow();
   const page = usePage();
+  const location_ = usePlace();
+  const times = ready(location_.place) ? prayerTimes(now, location_.place) : null;
   const at = (...ids: string[]) => ids.includes(page);
   useEffect(() => { if (cloud.recovery) location.hash = '#/reglages'; }, [cloud.recovery]);
   const today = dayKey(now);
@@ -150,12 +155,16 @@ export default function App() {
           </Card>
           )}
 
-          {at('', 'spiritualite') && (
+          {at('spiritualite') && <Times now={now} {...location_} />}
+          {at('spiritualite') && <Tasbih data={data} today={today} update={update} />}
+
+          {at('') && (
           <Card title="Tasbih">
             <div className="big">{count}</div>
             <small>{count >= 33 ? `${Math.floor(count / 33)} × 33 atteint` : 'Repère : 33'}</small>
             <button className="tall" onClick={() => update((d) => ({ tasbih: { ...d.tasbih, [today]: count + 1 } }))}>SubhanAllah +1</button>
             <button disabled={!count} onClick={() => confirm('Remettre le compteur du jour à zéro ?') && update((d) => ({ tasbih: { ...d.tasbih, [today]: 0 } }))}>Remettre à zéro</button>
+            <a className="link" href="#/spiritualite">Tasbih 3D</a>
           </Card>
           )}
 
@@ -164,7 +173,7 @@ export default function App() {
             <div className="five">
               {PRAYERS.map((p) => (
                 <button key={p} disabled={data.prayerPause} aria-pressed={done.includes(p)} onClick={() => togglePrayer(p)}>
-                  {p}<br />{data.prayerPause ? '–' : done.includes(p) ? '✓' : '○'}
+                  {p}<br />{times && <><small>{hm(times[p])}</small><br /></>}{data.prayerPause ? '–' : done.includes(p) ? '✓' : '○'}
                 </button>
               ))}
             </div>

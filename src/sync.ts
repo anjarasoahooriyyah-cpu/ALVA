@@ -51,7 +51,7 @@ export function useSync(data: Data, setData: (f: (d: Data) => Data) => void, ena
           }
           base = local;
         }
-        const remote = read.data ? parseData(JSON.stringify(read.data.data)) : null;
+        const remote = read.data ? parseData(JSON.stringify({ ...base, ...read.data.data })) : null;
         const next = remote ? merge(base, local, remote) : foreign ? EMPTY : local;
 
         if (!remote || !sameData(next, remote)) {
