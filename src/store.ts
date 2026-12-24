@@ -1,0 +1,71 @@
+import { useEffect, useState } from 'react';
+
+export interface Homework { id: string; subject: string; title: string; due: string; done: boolean }
+export interface Data {
+  version: 1;
+  water: Record<string, number[]>;
+  sign: Record<string, boolean>;
+  prayers: Record<string, string[]>;
+  prayerPause: boolean;
+  tasbih: Record<string, number>;
+  homework: Homework[];
+  noClass: Record<string, boolean>;
+  swapWeek: boolean;
+  theme: { light: boolean; opacity: number; violet: string; accent: string };
+}
+
+export const EMPTY: Data = {
+  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], noClass: {}, swapWeek: false,
+  theme: { light: false, opacity: 0.35, violet: '#7b3fd1', accent: '#e3a13b' },
+};
+
+const KEY = 'alva-v1';
+const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** Refuse un fichier qui n'a pas la forme d'une sauvegarde ALVA. */
+export function parseData(text: string): Data {
+  const raw: unknown = JSON.parse(text);
+  if (!isObject(raw) || raw.version !== 1) throw new Error('format');
+  for (const [k, ref] of Object.entries(EMPTY)) {
+    const v = raw[k];
+    if (v === undefined) continue;
+    if (Array.isArray(ref) ? !Array.isArray(v) : isObject(ref) ? !isObject(v) : typeof v !== typeof ref) throw new Error('format');
+  }
+  const data = raw as Partial<Data>;
+  return { ...EMPTY, ...data, theme: { ...EMPTY.theme, ...data.theme } };
+}
+
+function load(): { data: Data; broken: boolean } {
+  try {
+    const text = localStorage.getItem(KEY);
+    return { data: text ? parseData(text) : EMPTY, broken: false };
+  } catch {
+    return { data: EMPTY, broken: true };
+  }
+}
+
+export function useStore() {
+  const [initial] = useState(load);
+  const [data, setData] = useState<Data>(initial.data);
+  const [error, setError] = useState(initial.broken ? 'Impossible de lire les données enregistrées. Rien ne sera écrasé.' : '');
+  const [locked, setLocked] = useState(initial.broken);
+
+  useEffect(() => {
+    if (locked) return;
+    try { localStorage.setItem(KEY, JSON.stringify(data)); setError(''); }
+    catch { setError('Enregistrement impossible sur cet appareil.'); }
+  }, [data, locked]);
+
+  // Deux onglets ouverts : reprendre ce que l'autre a écrit.
+  useEffect(() => {
+    const sync = (e: StorageEvent) => {
+      if (e.key === KEY && e.newValue) try { setData(parseData(e.newValue)); } catch { /* ignoré */ }
+    };
+    addEventListener('storage', sync);
+    return () => removeEventListener('storage', sync);
+  }, []);
+
+  const update = (f: (d: Data) => Partial<Data>) => setData((d) => ({ ...d, ...f(d) }));
+  const restore = (d: Data) => { setLocked(false); setData(d); };
+  return { data, update, restore, error };
+}
