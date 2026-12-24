@@ -10,6 +10,26 @@ function Card({ title, wide, children }: { title: string; wide?: boolean; childr
   return <section className={wide ? 'g wide' : 'g'}><h2>{title}</h2>{children}</section>;
 }
 
+const PAGES = [
+  { id: '', label: 'Accueil', icon: '⌂' },
+  { id: 'ecole', label: 'École', icon: '✎' },
+  { id: 'spiritualite', label: 'Prière', icon: '☾' },
+  { id: 'langues', label: 'Langues', icon: '✋' },
+  { id: 'reglages', label: 'Réglages', icon: '⚙' },
+];
+
+// Adresses en « #/page » : compatibles avec GitHub Pages et le bouton retour d'Android.
+function usePage() {
+  const read = () => PAGES.find((p) => location.hash === `#/${p.id}`)?.id ?? '';
+  const [page, setPage] = useState(read);
+  useEffect(() => {
+    const change = () => { setPage(read()); scrollTo(0, 0); };
+    addEventListener('hashchange', change);
+    return () => removeEventListener('hashchange', change);
+  }, []);
+  return page;
+}
+
 function useNow() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -27,6 +47,9 @@ export default function App() {
   const cloud = useSync(data, setData, !locked);
   const [message, setMessage] = useState('');
   const now = useNow();
+  const page = usePage();
+  const at = (...ids: string[]) => ids.includes(page);
+  useEffect(() => { if (cloud.recovery) location.hash = '#/reglages'; }, [cloud.recovery]);
   const today = dayKey(now);
   const { theme } = data;
 
@@ -87,12 +110,13 @@ export default function App() {
       <main>
         <header className="g">
           <strong className="brand">ALVA</strong>
-          <h1>Bonjour</h1>
+          <h1>{page ? PAGES.find((x) => x.id === page)!.label : 'Bonjour'}</h1>
           <small>{now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · Semaine {weekLetter(now, data.swapWeek)}</small>
           {error && <p role="alert">{error}</p>}
         </header>
 
         <div className="grid">
+          {at('', 'ecole') && (
           <Card title="Ma journée" wide>
             {off || !day ? <div className="big">Pas de cours</div> : (
               <>
@@ -109,7 +133,9 @@ export default function App() {
               </button>
             )}
           </Card>
+          )}
 
+          {at('') && (
           <Card title="Eau">
             <div className="water">
               <div className="glass" role="img" aria-label={`${total} millilitres sur un repère de ${GOAL}`}><div style={{ height: `${Math.min(100, (total / GOAL) * 100)}%` }} /></div>
@@ -122,14 +148,18 @@ export default function App() {
             </div>
             <button disabled={!water.length} onClick={() => setWater(water.slice(0, -1))}>Annuler le dernier</button>
           </Card>
+          )}
 
+          {at('', 'spiritualite') && (
           <Card title="Tasbih">
             <div className="big">{count}</div>
             <small>{count >= 33 ? `${Math.floor(count / 33)} × 33 atteint` : 'Repère : 33'}</small>
             <button className="tall" onClick={() => update((d) => ({ tasbih: { ...d.tasbih, [today]: count + 1 } }))}>SubhanAllah +1</button>
             <button disabled={!count} onClick={() => confirm('Remettre le compteur du jour à zéro ?') && update((d) => ({ tasbih: { ...d.tasbih, [today]: 0 } }))}>Remettre à zéro</button>
           </Card>
+          )}
 
+          {at('', 'spiritualite') && (
           <Card title="Prières" wide>
             <div className="five">
               {PRAYERS.map((p) => (
@@ -142,7 +172,9 @@ export default function App() {
               {data.prayerPause ? 'Reprendre le suivi' : 'Mettre en pause'}
             </button>
           </Card>
+          )}
 
+          {at('', 'langues') && (
           <Card title="Langue des signes" wide>
             <div className="seven">
               {week.map((d) => {
@@ -158,7 +190,19 @@ export default function App() {
             </div>
             <small>Touche un jour pour le cocher ou le décocher.</small>
           </Card>
+          )}
 
+          {at('') && (
+          <Card title="À faire" wide>
+            {!homework.some((h) => !h.done) && <small>Aucun devoir en attente.</small>}
+            {homework.filter((h) => !h.done).slice(0, 3).map((h) => (
+              <div className="row" key={h.id}><span>{h.subject} · {h.title}</span><em>{new Date(`${h.due}T00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</em></div>
+            ))}
+            <a className="link" href="#/ecole">Gérer mes devoirs</a>
+          </Card>
+          )}
+
+          {at('ecole') && (
           <Card title="Devoirs" wide>
             {!homework.length && <small>Aucun devoir ajouté.</small>}
             {homework.map((h) => (
@@ -177,9 +221,11 @@ export default function App() {
               <button>Ajouter</button>
             </form>
           </Card>
+          )}
 
-          <Account {...cloud} />
+          {at('reglages') && <Account {...cloud} />}
 
+          {at('reglages') && (
           <Card title="Réglages" wide>
             <label><input type="checkbox" checked={theme.light} onChange={(e) => setTheme({ light: e.target.checked })} /> Mode clair</label>
             <label className="stack">Transparence du verre
@@ -197,8 +243,14 @@ export default function App() {
             <small>{cloud.session ? 'Tes données sont sur cet appareil et dans ton compte.' : 'Sans compte, tes données restent sur cet appareil.'} Le fichier exporté n'est pas chiffré.</small>
             {message && <p role="status">{message}</p>}
           </Card>
+          )}
         </div>
       </main>
+      <nav aria-label="Pages">
+        {PAGES.map((x) => (
+          <a key={x.id} href={`#/${x.id}`} aria-current={page === x.id ? 'page' : undefined}><span aria-hidden="true">{x.icon}</span>{x.label}</a>
+        ))}
+      </nav>
     </div>
   );
 }
