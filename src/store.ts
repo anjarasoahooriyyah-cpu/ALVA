@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 
 import type { Sequence } from './dhikr';
+import type { FocusSession } from './focus';
+import type { Habit } from './habits';
+import type { Project } from './Projects';
 import type { Grade, Subject } from './grades';
 import type { Look } from './tasbih3d';
 
@@ -13,6 +16,10 @@ export interface Data {
   prayerPause: boolean;
   tasbih: Record<string, number>;
   homework: Homework[];
+  habits: Habit[];
+  habitLog: Record<string, string[]>;
+  projects: Project[];
+  focus: FocusSession[];
   grades: Grade[];
   subjects: Subject[];
   goal: number | null;
@@ -26,7 +33,7 @@ export interface Data {
 }
 
 export const EMPTY: Data = {
-  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], grades: [], subjects: [], goal: null, sequences: [], sessions: [], looks: [], look: null, noClass: {}, swapWeek: false,
+  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], habits: [], habitLog: {}, projects: [], focus: [], grades: [], subjects: [], goal: null, sequences: [], sessions: [], looks: [], look: null, noClass: {}, swapWeek: false,
   theme: { light: false, opacity: 0.35, violet: '#7b3fd1', accent: '#e3a13b' },
 };
 

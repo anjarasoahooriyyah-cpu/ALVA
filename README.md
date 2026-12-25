@@ -14,6 +14,8 @@ YOUR SPACE. YOUR EVOLUTION.
 
 - Notes, moyennes pondérées, objectifs, courbe et simulateur (import de bulletin pas encore fait)
 
+- Habitudes, projets, minuteur de concentration (sans photos de projet ni rappels pour l'instant)
+
 ## Pas encore fait
 Suppression du compte, autres langues d'interface, notifications, météo, verre d'eau 3D, et les autres modules du cahier des charges.
 

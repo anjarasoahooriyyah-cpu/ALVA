@@ -4,6 +4,10 @@ import { Data, parseData, useStore } from './store';
 import Account from './Account';
 import Tasbih from './Tasbih';
 import Grades from './Grades';
+import Habits, { toggleHabit } from './Habits';
+import Projects, { progress } from './Projects';
+import Focus from './Focus';
+import { planned } from './habits';
 import Times, { hm, ready, usePlace } from './Times';
 import { prayerTimes } from './prayer';
 import { useSync } from './sync';
@@ -17,6 +21,7 @@ function Card({ title, wide, children }: { title: string; wide?: boolean; childr
 const PAGES = [
   { id: '', label: 'Accueil', icon: '⌂' },
   { id: 'ecole', label: 'École', icon: '✎' },
+  { id: 'organiser', label: 'Organiser', icon: '✓' },
   { id: 'spiritualite', label: 'Prière', icon: '☾' },
   { id: 'langues', label: 'Langues', icon: '✋' },
   { id: 'reglages', label: 'Réglages', icon: '⚙' },
@@ -234,6 +239,24 @@ export default function App() {
           )}
 
           {at('ecole') && <Grades data={data} today={today} update={update} />}
+
+          {at('organiser') && <Habits data={data} now={now} update={update} />}
+          {at('organiser') && <Projects data={data} today={today} update={update} />}
+          <Focus data={data} now={now} hidden={page !== 'organiser'} update={update} />
+
+          {at('') && data.habits.some((h) => planned(h, now)) && (
+          <Card title="Habitudes du jour" wide>
+            {data.habits.filter((h) => planned(h, now)).map((h) => (
+              <label key={h.id}><input type="checkbox" checked={!!data.habitLog[today]?.includes(h.id)} onChange={() => toggleHabit(update, today, h.id)} />{h.name}</label>
+            ))}
+          </Card>
+          )}
+          {at('') && data.projects.some((p) => p.status === 'doing') && (
+          <Card title="Projets en cours" wide>
+            {data.projects.filter((p) => p.status === 'doing').map((p) => <div className="row" key={p.id}><span>{p.name}</span><em>{progress(p)} %</em></div>)}
+            <a className="link" href="#/organiser">Voir mes projets</a>
+          </Card>
+          )}
 
           {at('reglages') && <Account {...cloud} />}
 
