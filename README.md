@@ -20,6 +20,11 @@ YOUR SPACE. YOUR EVOLUTION.
 
 - Anglais, espagnol, arabe (contenu débutant court) : cartes espacées, quiz, écriture, écoute (voix de l'appareil), enregistrement, textes, leçons
 
+- Coran (lecture, repères, notes, récitation en ligne), adhkar avec sources, bibliothèque (99 noms et compagnons sans contenu)
+
+## Contenus tiers
+Coran : [quran-json](https://github.com/risan/quran-json), CC BY-SA 4.0. Hadiths : [hadith-api](https://github.com/fawazahmed0/hadith-api).
+
 ## Pas encore fait
 Suppression du compte, autres langues d'interface, notifications, météo, verre d'eau 3D, et les autres modules du cahier des charges.
 

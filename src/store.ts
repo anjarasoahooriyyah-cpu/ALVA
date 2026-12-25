@@ -20,6 +20,11 @@ export interface Data {
   prayerPause: boolean;
   tasbih: Record<string, number>;
   homework: Homework[];
+  reading: { surah: number; verse: number } | null;
+  quranProgress: Record<string, number>;
+  quranNotes: Record<string, string>;
+  readLog: { id: string; day: string; surah: number; verse: number }[];
+  adhkar: Record<string, string[]>;
   words: OwnWord[];
   cards: Record<string, Card>;
   langLog: Record<string, { right: number; total: number }>;
@@ -43,7 +48,7 @@ export interface Data {
 }
 
 export const EMPTY: Data = {
-  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], words: [], cards: {}, langLog: {}, lessons: {}, events: [], plans: {}, habits: [], habitLog: {}, projects: [], focus: [], grades: [], subjects: [], goal: null, sequences: [], sessions: [], looks: [], look: null, noClass: {}, swapWeek: false,
+  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], reading: null, quranProgress: {}, quranNotes: {}, readLog: [], adhkar: {}, words: [], cards: {}, langLog: {}, lessons: {}, events: [], plans: {}, habits: [], habitLog: {}, projects: [], focus: [], grades: [], subjects: [], goal: null, sequences: [], sessions: [], looks: [], look: null, noClass: {}, swapWeek: false,
   theme: { light: false, opacity: 0.35, violet: '#7b3fd1', accent: '#e3a13b' },
 };
 

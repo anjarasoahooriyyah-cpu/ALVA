@@ -4,6 +4,7 @@ import { Data, parseData, useStore } from './store';
 import Account from './Account';
 import Tasbih from './Tasbih';
 import Grades from './Grades';
+import { Adhkar, Library, Quran } from './Spirit';
 import Languages, { dueCount } from './Languages';
 import { LANGS, Lang } from './langContent';
 import Planner from './Planner';
@@ -61,6 +62,9 @@ export default function App() {
   const [message, setMessage] = useState('');
   const now = useNow();
   const page = usePage();
+  const [tab, setTab] = useState('Prières');
+  const [open, setOpen] = useState<{ surah: number; verse: number }>();
+  const faith = (name: string) => page === 'spiritualite' && tab === name;
   const location_ = usePlace();
   const times = ready(location_.place) ? prayerTimes(now, location_.place) : null;
   const at = (...ids: string[]) => ids.includes(page);
@@ -168,8 +172,12 @@ export default function App() {
           </Card>
           )}
 
-          {at('spiritualite') && <Times now={now} {...location_} />}
-          {at('spiritualite') && <Tasbih data={data} today={today} update={update} />}
+          {at('spiritualite') && <div className="tabs">{['Prières', 'Coran', 'Adhkar', 'Bibliothèque'].map((t) => <button key={t} aria-pressed={tab === t} onClick={() => { setTab(t); setOpen(undefined); }}>{t}</button>)}</div>}
+          {faith('Prières') && <Times now={now} {...location_} />}
+          {faith('Prières') && <Tasbih data={data} today={today} update={update} />}
+          {faith('Coran') && <Quran data={data} today={today} update={update} open={open} />}
+          {faith('Adhkar') && <Adhkar data={data} today={today} now={now} update={update} />}
+          {faith('Bibliothèque') && <Library today={today} read={(surah, verse) => { setOpen({ surah, verse }); setTab('Coran'); scrollTo(0, 0); }} />}
 
           {at('') && (
           <Card title="Tasbih">
@@ -181,7 +189,7 @@ export default function App() {
           </Card>
           )}
 
-          {at('', 'spiritualite') && (
+          {(at('') || faith('Prières')) && (
           <Card title="Prières" wide>
             <div className="five">
               {PRAYERS.map((p) => (
