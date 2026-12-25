@@ -81,4 +81,7 @@ summary { gap: 8px; }
 input.time { width: 92px; flex: none; padding: 0 6px !important; }
 .row .grow { min-width: 0; }
 .struck { text-decoration: line-through; opacity: .65; }
+.study { display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.row button.grow { padding: 0 4px; }
+audio { width: 100%; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

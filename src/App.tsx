@@ -4,6 +4,8 @@ import { Data, parseData, useStore } from './store';
 import Account from './Account';
 import Tasbih from './Tasbih';
 import Grades from './Grades';
+import Languages, { dueCount } from './Languages';
+import { LANGS, Lang } from './langContent';
 import Planner from './Planner';
 import Calendar from './Calendar';
 import Habits, { toggleHabit } from './Habits';
@@ -191,6 +193,14 @@ export default function App() {
             <button aria-pressed={data.prayerPause} onClick={() => update((d) => ({ prayerPause: !d.prayerPause }))}>
               {data.prayerPause ? 'Reprendre le suivi' : 'Mettre en pause'}
             </button>
+          </Card>
+          )}
+
+          {at('langues') && <Languages data={data} now={now} update={update} />}
+          {at('') && (
+          <Card title="Langues" wide>
+            {(Object.keys(LANGS) as Lang[]).map((l) => <div className="row" key={l}><span>{LANGS[l].label}</span><small>{dueCount(data, l, today)} mot(s) à revoir</small></div>)}
+            <a className="link" href="#/langues">Réviser</a>
           </Card>
           )}
 

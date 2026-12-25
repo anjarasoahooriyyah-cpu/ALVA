@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 
 import type { Sequence } from './dhikr';
+import type { OwnWord } from './Languages';
+import type { Card } from './srs';
 import type { SchoolEvent } from './Calendar';
 import type { Block } from './plan';
 import type { FocusSession } from './focus';
@@ -18,6 +20,10 @@ export interface Data {
   prayerPause: boolean;
   tasbih: Record<string, number>;
   homework: Homework[];
+  words: OwnWord[];
+  cards: Record<string, Card>;
+  langLog: Record<string, { right: number; total: number }>;
+  lessons: Record<string, boolean>;
   events: SchoolEvent[];
   plans: Record<string, Block[]>;
   habits: Habit[];
@@ -37,7 +43,7 @@ export interface Data {
 }
 
 export const EMPTY: Data = {
-  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], events: [], plans: {}, habits: [], habitLog: {}, projects: [], focus: [], grades: [], subjects: [], goal: null, sequences: [], sessions: [], looks: [], look: null, noClass: {}, swapWeek: false,
+  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], words: [], cards: {}, langLog: {}, lessons: {}, events: [], plans: {}, habits: [], habitLog: {}, projects: [], focus: [], grades: [], subjects: [], goal: null, sequences: [], sessions: [], looks: [], look: null, noClass: {}, swapWeek: false,
   theme: { light: false, opacity: 0.35, violet: '#7b3fd1', accent: '#e3a13b' },
 };
 

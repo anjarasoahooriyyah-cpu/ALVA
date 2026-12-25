@@ -18,6 +18,8 @@ YOUR SPACE. YOUR EVOLUTION.
 
 - Calendrier scolaire (jour, semaine, mois) et planning proposé à partir de règles, à accepter et modifiable
 
+- Anglais, espagnol, arabe (contenu débutant court) : cartes espacées, quiz, écriture, écoute (voix de l'appareil), enregistrement, textes, leçons
+
 ## Pas encore fait
 Suppression du compte, autres langues d'interface, notifications, météo, verre d'eau 3D, et les autres modules du cahier des charges.
 
