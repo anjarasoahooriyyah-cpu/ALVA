@@ -1,9 +1,9 @@
 /** Photos du journal : réduites, chiffrées, gardées dans IndexedDB sur cet appareil uniquement. */
 const DB = 'alva-journal';
 
-function run<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+function run<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T>, name = DB): Promise<T> {
   return new Promise((resolve, reject) => {
-    const open = indexedDB.open(DB, 1);
+    const open = indexedDB.open(name, 1);
     open.onupgradeneeded = () => open.result.createObjectStore('photos');
     open.onerror = () => reject(open.error);
     open.onsuccess = () => {
@@ -39,3 +39,13 @@ export async function readPhoto(id: string, key: CryptoKey): Promise<Blob | null
 
 export const removePhoto = (id: string) => run('readwrite', (s) => s.delete(id));
 export const removeAllPhotos = () => run('readwrite', (s) => s.clear());
+
+// Photos des créations : non chiffrées, dans une base séparée pour que « effacer le journal » ne les touche pas.
+const CRAFT = 'alva-creations';
+export async function addCraftPhoto(file: File) {
+  const blob = await shrink(file), id = crypto.randomUUID();
+  await run('readwrite', (s) => s.put(blob, id), CRAFT);
+  return id;
+}
+export const readCraftPhoto = (id: string) => run<Blob | undefined>('readonly', (s) => s.get(id), CRAFT);
+export const removeCraftPhoto = (id: string) => run('readwrite', (s) => s.delete(id), CRAFT);

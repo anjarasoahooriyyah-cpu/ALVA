@@ -82,6 +82,8 @@ export function merge(base: Data, local: Data, remote: Data): Data {
     budget: value(base.budget, local.budget, remote.budget),
     savings: items(base.savings, local.savings, remote.savings),
     wishes: items(base.wishes, local.wishes, remote.wishes),
+    creations: items(base.creations, local.creations, remote.creations),
+    inspirations: items(base.inspirations, local.inspirations, remote.inspirations),
     sequences: items(base.sequences, local.sequences, remote.sequences),
     sessions: items(base.sessions, local.sessions, remote.sessions),
     looks: items(base.looks, local.looks, remote.looks),

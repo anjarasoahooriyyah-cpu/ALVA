@@ -30,6 +30,8 @@ YOUR SPACE. YOUR EVOLUTION.
 
 - Argent : reçu et dépenses, catégories, budget du mois, objectifs d'épargne, liste d'envies, conseils. Aucun lien avec une banque.
 
+- Créativité : créations (matériel, étapes, progression, photo sur l'appareil), carnet d'inspiration, tutoriels de base.
+
 ## Contenus tiers
 Coran : [quran-json](https://github.com/risan/quran-json), CC BY-SA 4.0. Hadiths : [hadith-api](https://github.com/fawazahmed0/hadith-api).
 
