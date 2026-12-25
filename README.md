@@ -12,6 +12,8 @@ YOUR SPACE. YOUR EVOLUTION.
 - Horaires de prière (bibliothèque Adhan, calcul local) et fenêtre de Tahajjud
 - Tasbih en 3D (Three.js), séquences, apparences, historique
 
+- Notes, moyennes pondérées, objectifs, courbe et simulateur (import de bulletin pas encore fait)
+
 ## Pas encore fait
 Suppression du compte, autres langues d'interface, notifications, météo, verre d'eau 3D, et les autres modules du cahier des charges.
 

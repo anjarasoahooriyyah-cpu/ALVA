@@ -64,4 +64,6 @@ details { display: block; }
 summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 14px; }
 details > * + * { margin-top: 8px; }
 details .row button:first-child:not(:only-of-type) { flex: 1; }
+input.short { width: 70px; }
+svg { width: 100%; height: auto; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -3,6 +3,7 @@ import { PRAYERS, dayKey, mondayOf, schoolDay, weekLetter } from './logic';
 import { Data, parseData, useStore } from './store';
 import Account from './Account';
 import Tasbih from './Tasbih';
+import Grades from './Grades';
 import Times, { hm, ready, usePlace } from './Times';
 import { prayerTimes } from './prayer';
 import { useSync } from './sync';
@@ -231,6 +232,8 @@ export default function App() {
             </form>
           </Card>
           )}
+
+          {at('ecole') && <Grades data={data} today={today} update={update} />}
 
           {at('reglages') && <Account {...cloud} />}
 

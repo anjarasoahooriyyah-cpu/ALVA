@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import type { Sequence } from './dhikr';
+import type { Grade, Subject } from './grades';
 import type { Look } from './tasbih3d';
 
 export interface Homework { id: string; subject: string; title: string; due: string; done: boolean }
@@ -12,6 +13,9 @@ export interface Data {
   prayerPause: boolean;
   tasbih: Record<string, number>;
   homework: Homework[];
+  grades: Grade[];
+  subjects: Subject[];
+  goal: number | null;
   sequences: Sequence[];
   sessions: { id: string; day: string; name: string; total: number }[];
   looks: { id: string; name: string; look: Look }[];
@@ -22,7 +26,7 @@ export interface Data {
 }
 
 export const EMPTY: Data = {
-  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], sequences: [], sessions: [], looks: [], look: null, noClass: {}, swapWeek: false,
+  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], grades: [], subjects: [], goal: null, sequences: [], sessions: [], looks: [], look: null, noClass: {}, swapWeek: false,
   theme: { light: false, opacity: 0.35, violet: '#7b3fd1', accent: '#e3a13b' },
 };
 
@@ -36,7 +40,7 @@ export function parseData(text: string): Data {
   for (const [k, ref] of Object.entries(EMPTY)) {
     const v = raw[k];
     if (v === undefined) continue;
-    if (ref === null) { if (v !== null && !isObject(v)) throw new Error('format'); continue; }
+    if (ref === null) { if (v !== null && !isObject(v) && !(k === 'goal' && typeof v === 'number')) throw new Error('format'); continue; }
     if (Array.isArray(ref) ? !Array.isArray(v) : isObject(ref) ? !isObject(v) : typeof v !== typeof ref) throw new Error('format');
   }
   const data = raw as Partial<Data>;
