@@ -46,3 +46,15 @@ export function impact(stats: Stats) {
   const total = stats.reduce((a, s) => a + s.coef, 0);
   return stats.map((s) => ({ name: s.name, effect: (s.coef / total) * (1 / (s.weight + 1)) })).sort((a, b) => b.effect - a.effect);
 }
+
+/**
+ * Combien de notes `value` (coefficient `coef`) pour atteindre `target`.
+ * Seules des notes au-dessus de l'objectif peuvent y mener : d'autres valeurs ne sont pas proposées.
+ */
+export function plans(s: { points: number; weight: number }, target: number, coef: number) {
+  const missing = target * s.weight - s.points;
+  if (missing <= 1e-9) return [];
+  const values = [20, Math.ceil((target + 20) / 2), Math.floor(target) + 2, Math.floor(target) + 1];
+  return [...new Set(values)].filter((v) => v > target && v <= 20).sort((a, b) => b - a)
+    .map((value) => ({ value, count: Math.ceil(missing / (coef * (value - target)) - 1e-9) }));
+}

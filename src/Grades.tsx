@@ -1,11 +1,24 @@
 import { FormEvent, useState } from 'react';
-import { general, history, impact, needed, subjectId, subjectStats, subjectTarget } from './grades';
+import { general, history, impact, needed, plans, subjectId, subjectStats, subjectTarget } from './grades';
 import type { Data } from './store';
 
 const f = (n: number) => n.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
 const num = (v: FormDataEntryValue | string | null) => Number(String(v ?? '').replace(',', '.'));
 const goalFrom = (text: string) => { const n = num(text); return text.trim() && n >= 0 && n <= 20 ? n : null; };
 const gap = (average: number, goal: number) => (average >= goal ? 'objectif atteint' : `encore ${f(goal - average)} point(s)`);
+
+function Plans({ subject, target, coef }: { subject: { points: number; weight: number }; target: number; coef: number }) {
+  if (subject.points / subject.weight >= target) return null;
+  const list = plans(subject, target, coef);
+  if (!list.length) return <small>{f(target)} de moyenne ne peut plus être atteint exactement avec de nouvelles notes.</small>;
+  return (
+    <div>
+      <small>Pour atteindre {f(target)}, avec des notes de coefficient {f(coef)} :</small>
+      {list.map((p) => <div className="row" key={p.value}><span>{p.count} note{p.count > 1 && 's'} de {p.value}/20</span>{p.count > 15 && <small>très long</small>}</div>)}
+      <small>Des notes de {f(target)} ou moins ne suffisent pas à elles seules.</small>
+    </div>
+  );
+}
 
 export default function Grades({ data, today, update }: { data: Data; today: string; update: (fn: (d: Data) => Partial<Data>) => void }) {
   const [error, setError] = useState('');
@@ -88,6 +101,7 @@ export default function Grades({ data, today, update }: { data: Data; today: str
           <h2>{s.name}</h2>
           <div className="num">{f(s.average)} / 20</div>
           {s.goal !== null && <small>Objectif {f(s.goal)} : {gap(s.average, s.goal)}</small>}
+          {s.goal !== null && <Plans subject={s} target={s.goal} coef={1} />}
           <div className="two">
             <label>Coef. <input key={s.coef} inputMode="decimal" className="short" defaultValue={s.coef} onBlur={(e) => { const c = num(e.target.value); if (c > 0) setSubject(s.id, { coef: c }); else e.target.value = String(s.coef); }} /></label>
             <label>Objectif <input key={s.goal ?? ''} inputMode="decimal" className="short" defaultValue={s.goal ?? ''} onBlur={(e) => setSubject(s.id, { goal: goalFrom(e.target.value) })} /></label>
@@ -123,6 +137,9 @@ export default function Grades({ data, today, update }: { data: Data; today: str
                 : `Il faudrait au moins ${f(Math.ceil(need * 100) / 100)} / 20 à la prochaine note en ${chosen.name}.`}
             </p>
           )}
+          {need !== null && need > 20 && (subjectTarget(stats, chosen.id, target!) < 20
+            ? <Plans subject={chosen} target={subjectTarget(stats, chosen.id, target!)} coef={coef} />
+            : <small>{chosen.name} seule ne suffit pas pour cette moyenne générale : il faut aussi progresser dans d'autres matières.</small>)}
           <h2>Là où une note pèse le plus</h2>
           {impact(stats).slice(0, 3).map((i) => <div className="row" key={i.name}><span>{i.name}</span><small>+{f(i.effect)} sur la générale par point gagné</small></div>)}
           <small>Estimations seulement : les prochains coefficients et évaluations peuvent changer, et les autres notes sont supposées identiques. Le calcul de ton lycée peut aussi différer (arrondis, options).</small>

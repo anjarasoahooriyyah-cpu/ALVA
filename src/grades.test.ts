@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Grade, general, history, impact, needed, subjectStats, subjectTarget } from './grades';
+import { Grade, general, history, impact, needed, plans, subjectStats, subjectTarget } from './grades';
 
 const g = (subject: string, value: number, max = 20, coef = 1, date = '2027-01-05'): Grade => ({ id: subject + value + date, subject, value, max, coef, date, comment: '' });
 const grades = [g('Maths', 12, 20, 2), g('maths ', 8, 10, 1, '2027-01-12'), g('Anglais', 16)];
@@ -20,4 +20,20 @@ describe('moyennes', () => {
     expect((t * 3 + 16) / 4).toBeCloseTo(15);
   });
   it('classe les matières les plus influentes', () => expect(impact(stats).map((i) => i.name)).toEqual(['Maths', 'Anglais']));
+});
+
+describe('plusieurs notes pour atteindre un objectif', () => {
+  const s = { points: 24, weight: 2 }; // 12 de moyenne
+  it('de 12 à 18 : six 20 ou douze 19', () => expect(plans(s, 18, 1)).toEqual([{ value: 20, count: 6 }, { value: 19, count: 12 }]));
+  it('le compte proposé suffit, et un de moins ne suffit pas', () => {
+    for (const p of plans(s, 14, 1)) {
+      const avg = (n: number) => (24 + p.value * n) / (2 + n);
+      expect(avg(p.count)).toBeGreaterThanOrEqual(14 - 1e-9);
+      expect(avg(p.count - 1)).toBeLessThan(14);
+    }
+  });
+  it('rien si déjà atteint, ou si l’objectif est 20', () => {
+    expect(plans(s, 12, 1)).toEqual([]);
+    expect(plans(s, 20, 1)).toEqual([]);
+  });
 });
