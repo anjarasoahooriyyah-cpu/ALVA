@@ -14,15 +14,15 @@ export async function deriveKey(code: string, salt: string) {
 }
 export const newSalt = () => b64(crypto.getRandomValues(new Uint8Array(16)));
 
-export async function seal(secret: Secret, key: CryptoKey, salt: string): Promise<Sealed> {
+export async function seal(secret: unknown, key: CryptoKey, salt: string): Promise<Sealed> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(secret)));
   return { v: 1, salt, iv: b64(iv), data: b64(new Uint8Array(data)) };
 }
 /** Échoue si le code est faux ou si les données ont été modifiées. */
-export async function unseal(box: Sealed, key: CryptoKey): Promise<Secret> {
+export async function unseal<T = Secret>(box: Sealed, key: CryptoKey): Promise<T> {
   const data = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw(box.iv) }, key, raw(box.data));
-  return { ...EMPTY_SECRET, ...JSON.parse(new TextDecoder().decode(data)) };
+  return JSON.parse(new TextDecoder().decode(data));
 }
 
 /** Réunit deux copies : pour chaque période, la modification la plus récente gagne (suppressions comprises). */

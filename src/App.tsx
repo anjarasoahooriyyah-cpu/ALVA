@@ -5,6 +5,7 @@ import Account from './Account';
 import Tasbih from './Tasbih';
 import Grades from './Grades';
 import Private from './Private';
+import Journal from './Journal';
 import { Adhkar, Library, Quran } from './Spirit';
 import Languages, { dueCount } from './Languages';
 import { LANGS, Lang } from './langContent';
@@ -33,9 +34,11 @@ const PAGES = [
   { id: 'reglages', label: 'Réglages', icon: '⚙' },
 ];
 
+const HIDDEN: Record<string, string> = { prive: 'Espace privé', journal: 'Journal' };
+
 // Adresses en « #/page » : compatibles avec GitHub Pages et le bouton retour d'Android.
 function usePage() {
-  const read = () => (location.hash === '#/prive' ? 'prive' : PAGES.find((p) => location.hash === `#/${p.id}`)?.id ?? '');
+  const read = () => (location.hash.slice(2) in HIDDEN ? location.hash.slice(2) : PAGES.find((p) => location.hash === `#/${p.id}`)?.id ?? '');
   const [page, setPage] = useState(read);
   useEffect(() => {
     const change = () => { setPage(read()); scrollTo(0, 0); };
@@ -131,7 +134,7 @@ export default function App() {
       <main>
         <header className="g">
           <strong className="brand">ALVA</strong>
-          <h1>{page === 'prive' ? 'Espace privé' : page ? PAGES.find((x) => x.id === page)!.label : 'Bonjour'}</h1>
+          <h1>{HIDDEN[page] ?? (page ? PAGES.find((x) => x.id === page)!.label : 'Bonjour')}</h1>
           <small>{now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · Semaine {weekLetter(now, data.swapWeek)}</small>
           {error && <p role="alert">{error}</p>}
         </header>
@@ -289,6 +292,9 @@ export default function App() {
             <a className="link" href="#/organiser">Voir mes projets</a>
           </Card>
           )}
+
+          {at('journal') && <Journal data={data} today={today} update={update} />}
+          {at('', 'organiser', 'reglages') && <a className="g wide link" href="#/journal">Mon journal 📔</a>}
 
           {at('prive') && <Private data={data} today={today} update={update} />}
           {(at('reglages') || faith('Prières')) && <a className="g wide link" href="#/prive">Espace privé 🔒</a>}

@@ -22,6 +22,7 @@ export interface Data {
   tasbih: Record<string, number>;
   homework: Homework[];
   vault: Sealed | null;
+  journal: Sealed | null;
   reading: { surah: number; verse: number } | null;
   quranProgress: Record<string, number>;
   quranNotes: Record<string, string>;
@@ -50,7 +51,7 @@ export interface Data {
 }
 
 export const EMPTY: Data = {
-  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], vault: null, reading: null, quranProgress: {}, quranNotes: {}, readLog: [], adhkar: {}, words: [], cards: {}, langLog: {}, lessons: {}, events: [], plans: {}, habits: [], habitLog: {}, projects: [], focus: [], grades: [], subjects: [], goal: null, sequences: [], sessions: [], looks: [], look: null, noClass: {}, swapWeek: false,
+  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], vault: null, journal: null, reading: null, quranProgress: {}, quranNotes: {}, readLog: [], adhkar: {}, words: [], cards: {}, langLog: {}, lessons: {}, events: [], plans: {}, habits: [], habitLog: {}, projects: [], focus: [], grades: [], subjects: [], goal: null, sequences: [], sessions: [], looks: [], look: null, noClass: {}, swapWeek: false,
   theme: { light: false, opacity: 0.35, violet: '#7b3fd1', accent: '#e3a13b' },
 };
 

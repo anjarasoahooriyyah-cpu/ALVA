@@ -89,4 +89,7 @@ audio { width: 100%; }
 .right { text-align: right; }
 a.g.link { flex-direction: row; }
 ol { margin: 0; padding-left: 20px; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+figure img { width: 100%; border-radius: 14px; }
+textarea { resize: vertical; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

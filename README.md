@@ -24,6 +24,8 @@ YOUR SPACE. YOUR EVOLUTION.
 
 - Espace privé : suivi menstruel chiffré (AES-GCM, PBKDF2), guide et comparaison des quatre écoles (à vérifier). Pas de biométrie.
 
+- Journal chiffré : une page par jour, photos (sur l'appareil seulement), citation, question, humeurs, décorations, calendrier, recherche, export.
+
 ## Contenus tiers
 Coran : [quran-json](https://github.com/risan/quran-json), CC BY-SA 4.0. Hadiths : [hadith-api](https://github.com/fawazahmed0/hadith-api).
 

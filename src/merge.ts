@@ -71,6 +71,7 @@ export function merge(base: Data, local: Data, remote: Data): Data {
     readLog: items(base.readLog, local.readLog, remote.readLog),
     adhkar: record(base.adhkar, local.adhkar, remote.adhkar, list),
     vault: value(base.vault, local.vault, remote.vault),
+    journal: value(base.journal, local.journal, remote.journal),
     sequences: items(base.sequences, local.sequences, remote.sequences),
     sessions: items(base.sessions, local.sessions, remote.sessions),
     looks: items(base.looks, local.looks, remote.looks),

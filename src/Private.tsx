@@ -17,6 +17,7 @@ export default function Private({ data, today, update }: Props) {
   const [school, setSchool] = useState(-1);
   const [editing, setEditing] = useState('');
   const key = useRef<{ key: CryptoKey; salt: string } | null>(null);
+  const foreign = useRef(false);
   const local = readLocal();
   const exists = !!(local || data.vault);
 
@@ -33,7 +34,7 @@ export default function Private({ data, today, update }: Props) {
     try {
       const box = await seal(next, key.current.key, key.current.salt);
       localStorage.setItem(KEY, JSON.stringify(box));
-      update(() => ({ vault: sync ? box : null }));
+      if (!foreign.current) update(() => ({ vault: sync ? box : null }));
       setMessage('');
     } catch { setMessage('Enregistrement impossible sur cet appareil.'); }
   }
@@ -51,13 +52,15 @@ export default function Private({ data, today, update }: Props) {
       const k = await deriveKey(code, salt);
       let found = local ? await unseal(local, k) : EMPTY_SECRET;
       let warning = '';
+      foreign.current = false;
       if (data.vault) {
         try {
           const remote = await unseal(data.vault, data.vault.salt === salt ? k : await deriveKey(code, data.vault.salt));
           found = local ? combine(found, remote) : remote;
         } catch {
           if (!local) throw new Error('code');
-          warning = 'La copie de ton compte utilise un autre code : elle n’a pas été réunie.';
+          foreign.current = true;
+          warning = 'La copie de ton compte utilise un autre code : elle n’a pas été réunie, et elle n’est pas remplacée.';
         }
       }
       key.current = { key: k, salt };
