@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import type { Sequence } from './dhikr';
 import type { Sealed } from './vault';
+import { CATEGORIES, Move, Saving, Wish } from './money';
 import type { Checkin, Routine, Workout } from './wellbeing';
 import type { OwnWord } from './Languages';
 import type { Card } from './srs';
@@ -29,6 +30,11 @@ export interface Data {
   checkins: Record<string, Checkin>;
   challenges: Record<string, boolean>;
   workouts: Workout[];
+  moves: Move[];
+  categories: string[];
+  budget: number;
+  savings: Saving[];
+  wishes: Wish[];
   reading: { surah: number; verse: number } | null;
   quranProgress: Record<string, number>;
   quranNotes: Record<string, string>;
@@ -57,7 +63,7 @@ export interface Data {
 }
 
 export const EMPTY: Data = {
-  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], vault: null, journal: null, routines: [], routineLog: {}, checkins: {}, challenges: {}, workouts: [], reading: null, quranProgress: {}, quranNotes: {}, readLog: [], adhkar: {}, words: [], cards: {}, langLog: {}, lessons: {}, events: [], plans: {}, habits: [], habitLog: {}, projects: [], focus: [], grades: [], subjects: [], goal: null, sequences: [], sessions: [], looks: [], look: null, noClass: {}, swapWeek: false,
+  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], vault: null, journal: null, routines: [], routineLog: {}, checkins: {}, challenges: {}, workouts: [], moves: [], categories: CATEGORIES, budget: 0, savings: [], wishes: [], reading: null, quranProgress: {}, quranNotes: {}, readLog: [], adhkar: {}, words: [], cards: {}, langLog: {}, lessons: {}, events: [], plans: {}, habits: [], habitLog: {}, projects: [], focus: [], grades: [], subjects: [], goal: null, sequences: [], sessions: [], looks: [], look: null, noClass: {}, swapWeek: false,
   theme: { light: false, opacity: 0.35, violet: '#7b3fd1', accent: '#e3a13b' },
 };
 

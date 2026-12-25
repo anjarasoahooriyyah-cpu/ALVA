@@ -28,6 +28,8 @@ YOUR SPACE. YOUR EVOLUTION.
 
 - Bien-être : routines, sommeil, énergie, humeur, gratitude, affirmations, défis. Mouvement : programmes guidés, historique, régularité. Aucun objectif de poids ou de calories.
 
+- Argent : reçu et dépenses, catégories, budget du mois, objectifs d'épargne, liste d'envies, conseils. Aucun lien avec une banque.
+
 ## Contenus tiers
 Coran : [quran-json](https://github.com/risan/quran-json), CC BY-SA 4.0. Hadiths : [hadith-api](https://github.com/fawazahmed0/hadith-api).
 
