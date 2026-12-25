@@ -22,6 +22,8 @@ YOUR SPACE. YOUR EVOLUTION.
 
 - Coran (lecture, repères, notes, récitation en ligne), adhkar avec sources, bibliothèque (99 noms et compagnons sans contenu)
 
+- Espace privé : suivi menstruel chiffré (AES-GCM, PBKDF2), guide et comparaison des quatre écoles (à vérifier). Pas de biométrie.
+
 ## Contenus tiers
 Coran : [quran-json](https://github.com/risan/quran-json), CC BY-SA 4.0. Hadiths : [hadith-api](https://github.com/fawazahmed0/hadith-api).
 

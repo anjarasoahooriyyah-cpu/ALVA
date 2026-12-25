@@ -4,6 +4,7 @@ import { Data, parseData, useStore } from './store';
 import Account from './Account';
 import Tasbih from './Tasbih';
 import Grades from './Grades';
+import Private from './Private';
 import { Adhkar, Library, Quran } from './Spirit';
 import Languages, { dueCount } from './Languages';
 import { LANGS, Lang } from './langContent';
@@ -34,7 +35,7 @@ const PAGES = [
 
 // Adresses en « #/page » : compatibles avec GitHub Pages et le bouton retour d'Android.
 function usePage() {
-  const read = () => PAGES.find((p) => location.hash === `#/${p.id}`)?.id ?? '';
+  const read = () => (location.hash === '#/prive' ? 'prive' : PAGES.find((p) => location.hash === `#/${p.id}`)?.id ?? '');
   const [page, setPage] = useState(read);
   useEffect(() => {
     const change = () => { setPage(read()); scrollTo(0, 0); };
@@ -130,7 +131,7 @@ export default function App() {
       <main>
         <header className="g">
           <strong className="brand">ALVA</strong>
-          <h1>{page ? PAGES.find((x) => x.id === page)!.label : 'Bonjour'}</h1>
+          <h1>{page === 'prive' ? 'Espace privé' : page ? PAGES.find((x) => x.id === page)!.label : 'Bonjour'}</h1>
           <small>{now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · Semaine {weekLetter(now, data.swapWeek)}</small>
           {error && <p role="alert">{error}</p>}
         </header>
@@ -288,6 +289,9 @@ export default function App() {
             <a className="link" href="#/organiser">Voir mes projets</a>
           </Card>
           )}
+
+          {at('prive') && <Private data={data} today={today} update={update} />}
+          {(at('reglages') || faith('Prières')) && <a className="g wide link" href="#/prive">Espace privé 🔒</a>}
 
           {at('reglages') && <Account {...cloud} />}
 

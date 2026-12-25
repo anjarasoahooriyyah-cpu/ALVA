@@ -70,6 +70,7 @@ export function merge(base: Data, local: Data, remote: Data): Data {
     quranNotes: record(base.quranNotes, local.quranNotes, remote.quranNotes, value),
     readLog: items(base.readLog, local.readLog, remote.readLog),
     adhkar: record(base.adhkar, local.adhkar, remote.adhkar, list),
+    vault: value(base.vault, local.vault, remote.vault),
     sequences: items(base.sequences, local.sequences, remote.sequences),
     sessions: items(base.sessions, local.sessions, remote.sessions),
     looks: items(base.looks, local.looks, remote.looks),

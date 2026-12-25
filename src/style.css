@@ -87,4 +87,6 @@ audio { width: 100%; }
 .tabs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .tabs button { padding: 0 2px; font-size: 12px; }
 .right { text-align: right; }
+a.g.link { flex-direction: row; }
+ol { margin: 0; padding-left: 20px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
