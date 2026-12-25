@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 
 import type { Sequence } from './dhikr';
+import type { SchoolEvent } from './Calendar';
+import type { Block } from './plan';
 import type { FocusSession } from './focus';
 import type { Habit } from './habits';
 import type { Project } from './Projects';
 import type { Grade, Subject } from './grades';
 import type { Look } from './tasbih3d';
 
-export interface Homework { id: string; subject: string; title: string; due: string; done: boolean }
+export interface Homework { id: string; subject: string; title: string; due: string; done: boolean; description?: string; priority?: 'haute' | 'normale' | 'basse'; minutes?: number; doing?: boolean }
 export interface Data {
   version: 1;
   water: Record<string, number[]>;
@@ -16,6 +18,8 @@ export interface Data {
   prayerPause: boolean;
   tasbih: Record<string, number>;
   homework: Homework[];
+  events: SchoolEvent[];
+  plans: Record<string, Block[]>;
   habits: Habit[];
   habitLog: Record<string, string[]>;
   projects: Project[];
@@ -33,7 +37,7 @@ export interface Data {
 }
 
 export const EMPTY: Data = {
-  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], habits: [], habitLog: {}, projects: [], focus: [], grades: [], subjects: [], goal: null, sequences: [], sessions: [], looks: [], look: null, noClass: {}, swapWeek: false,
+  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], events: [], plans: {}, habits: [], habitLog: {}, projects: [], focus: [], grades: [], subjects: [], goal: null, sequences: [], sessions: [], looks: [], look: null, noClass: {}, swapWeek: false,
   theme: { light: false, opacity: 0.35, violet: '#7b3fd1', accent: '#e3a13b' },
 };
 

@@ -16,6 +16,8 @@ YOUR SPACE. YOUR EVOLUTION.
 
 - Habitudes, projets, minuteur de concentration (sans photos de projet ni rappels pour l'instant)
 
+- Calendrier scolaire (jour, semaine, mois) et planning proposé à partir de règles, à accepter et modifiable
+
 ## Pas encore fait
 Suppression du compte, autres langues d'interface, notifications, météo, verre d'eau 3D, et les autres modules du cahier des charges.
 

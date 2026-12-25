@@ -4,6 +4,8 @@ import { Data, parseData, useStore } from './store';
 import Account from './Account';
 import Tasbih from './Tasbih';
 import Grades from './Grades';
+import Planner from './Planner';
+import Calendar from './Calendar';
 import Habits, { toggleHabit } from './Habits';
 import Projects, { progress } from './Projects';
 import Focus from './Focus';
@@ -90,7 +92,8 @@ export default function App() {
     const f = new FormData(form);
     const [subject, title, due] = ['subject', 'title', 'due'].map((k) => String(f.get(k)).trim());
     if (!subject || !title || !due) return;
-    update((d) => ({ homework: [...d.homework, { id: crypto.randomUUID(), subject, title, due, done: false }] }));
+    const extra = { description: String(f.get('description')).trim(), priority: f.get('priority') as 'normale', minutes: Math.max(0, Math.floor(Number(f.get('minutes')) || 0)) };
+    update((d) => ({ homework: [...d.homework, { id: crypto.randomUUID(), subject, title, due, done: false, ...extra }] }));
     form.reset();
   }
 
@@ -138,6 +141,8 @@ export default function App() {
                 <div className="row"><span>jusqu'à {day.restEnd}</span><em>Décompression</em></div>
               </>
             )}
+            {(data.plans[today] ?? []).map((b) => <div className="row" key={b.id}><span>{b.start}</span><span className={b.done ? 'struck' : ''}>{b.title}</span></div>)}
+            {at('') && <a className="link" href="#/organiser">{data.plans[today]?.length ? 'Modifier mon planning' : 'Préparer mon planning'}</a>}
             {day && (
               <button aria-pressed={off} onClick={() => update((d) => ({ noClass: { ...d.noClass, [today]: !off } }))}>
                 {off ? "J'ai cours aujourd'hui" : "Pas de cours aujourd'hui (vacances, absence)"}
@@ -224,8 +229,9 @@ export default function App() {
               <div className="row" key={h.id}>
                 <label className={h.done ? 'done' : ''}>
                   <input type="checkbox" checked={h.done} onChange={() => update((d) => ({ homework: d.homework.map((x) => x.id === h.id ? { ...x, done: !x.done } : x) }))} />
-                  <span>{h.subject} · {h.title}<br /><small>pour le {new Date(`${h.due}T00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</small></span>
+                  <span>{h.subject} · {h.title}<br /><small>pour le {new Date(`${h.due}T00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}{h.priority === 'haute' && ' · priorité haute'}{!!h.minutes && ` · ${h.minutes} min`}{h.doing && !h.done && ' · en cours'}{h.description && <><br />{h.description}</>}</small></span>
                 </label>
+                {!h.done && <button aria-pressed={!!h.doing} aria-label={`En cours : ${h.title}`} onClick={() => update((d) => ({ homework: d.homework.map((x) => (x.id === h.id ? { ...x, doing: !x.doing } : x)) }))}>…</button>}
                 <button aria-label={`Supprimer ${h.title}`} onClick={() => confirm(`Supprimer « ${h.title} » ?`) && update((d) => ({ homework: d.homework.filter((x) => x.id !== h.id) }))}>✕</button>
               </div>
             ))}
@@ -233,13 +239,20 @@ export default function App() {
               <input name="subject" placeholder="Matière" aria-label="Matière" required />
               <input name="title" placeholder="Devoir" aria-label="Nom du devoir" required />
               <input name="due" type="date" aria-label="Date limite" required />
+              <input name="description" placeholder="Description (facultative)" aria-label="Description du devoir" />
+              <div className="two">
+                <select name="priority" aria-label="Priorité" defaultValue="normale"><option value="haute">Priorité haute</option><option value="normale">Priorité normale</option><option value="basse">Priorité basse</option></select>
+                <input name="minutes" type="number" min="0" step="5" placeholder="Durée (min)" aria-label="Durée estimée en minutes" />
+              </div>
               <button>Ajouter</button>
             </form>
           </Card>
           )}
 
+          {at('ecole') && <Calendar data={data} today={today} update={update} />}
           {at('ecole') && <Grades data={data} today={today} update={update} />}
 
+          {at('organiser') && <Planner data={data} now={now} update={update} />}
           {at('organiser') && <Habits data={data} now={now} update={update} />}
           {at('organiser') && <Projects data={data} today={today} update={update} />}
           <Focus data={data} now={now} hidden={page !== 'organiser'} update={update} />

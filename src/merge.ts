@@ -59,6 +59,8 @@ export function merge(base: Data, local: Data, remote: Data): Data {
     habitLog: record(base.habitLog, local.habitLog, remote.habitLog, list),
     projects: items(base.projects, local.projects, remote.projects),
     focus: items(base.focus, local.focus, remote.focus),
+    events: items(base.events, local.events, remote.events),
+    plans: record(base.plans, local.plans, remote.plans, value),
     sequences: items(base.sequences, local.sequences, remote.sequences),
     sessions: items(base.sessions, local.sessions, remote.sessions),
     looks: items(base.looks, local.looks, remote.looks),
