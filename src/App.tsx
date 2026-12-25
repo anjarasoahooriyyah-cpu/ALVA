@@ -6,6 +6,8 @@ import Tasbih from './Tasbih';
 import Grades from './Grades';
 import Private from './Private';
 import Journal from './Journal';
+import Wellbeing from './Wellbeing';
+import Sport from './Sport';
 import { Adhkar, Library, Quran } from './Spirit';
 import Languages, { dueCount } from './Languages';
 import { LANGS, Lang } from './langContent';
@@ -34,7 +36,7 @@ const PAGES = [
   { id: 'reglages', label: 'Réglages', icon: '⚙' },
 ];
 
-const HIDDEN: Record<string, string> = { prive: 'Espace privé', journal: 'Journal' };
+const HIDDEN: Record<string, string> = { prive: 'Espace privé', journal: 'Journal', bienetre: 'Bien-être', sport: 'Mouvement' };
 
 // Adresses en « #/page » : compatibles avec GitHub Pages et le bouton retour d'Android.
 function usePage() {
@@ -295,6 +297,11 @@ export default function App() {
 
           {at('journal') && <Journal data={data} today={today} update={update} />}
           {at('', 'organiser', 'reglages') && <a className="g wide link" href="#/journal">Mon journal 📔</a>}
+
+          {at('bienetre') && <Wellbeing data={data} now={now} update={update} />}
+          {at('sport') && <Sport data={data} now={now} update={update} />}
+          {at('', 'organiser') && <a className="g link" href="#/bienetre">Bien-être 🌸</a>}
+          {at('', 'organiser') && <a className="g link" href="#/sport">Mouvement 🚶</a>}
 
           {at('prive') && <Private data={data} today={today} update={update} />}
           {(at('reglages') || faith('Prières')) && <a className="g wide link" href="#/prive">Espace privé 🔒</a>}

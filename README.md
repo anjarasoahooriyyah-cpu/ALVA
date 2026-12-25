@@ -26,6 +26,8 @@ YOUR SPACE. YOUR EVOLUTION.
 
 - Journal chiffré : une page par jour, photos (sur l'appareil seulement), citation, question, humeurs, décorations, calendrier, recherche, export.
 
+- Bien-être : routines, sommeil, énergie, humeur, gratitude, affirmations, défis. Mouvement : programmes guidés, historique, régularité. Aucun objectif de poids ou de calories.
+
 ## Contenus tiers
 Coran : [quran-json](https://github.com/risan/quran-json), CC BY-SA 4.0. Hadiths : [hadith-api](https://github.com/fawazahmed0/hadith-api).
 

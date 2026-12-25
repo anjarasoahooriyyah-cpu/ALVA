@@ -92,4 +92,6 @@ ol { margin: 0; padding-left: 20px; }
 figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 figure img { width: 100%; border-radius: 14px; }
 textarea { resize: vertical; }
+.cell { display: grid; place-items: center; min-height: 40px; border-radius: 12px; border: 1px solid rgb(255 255 255 / .15); font-size: 13px; }
+.cell.on { border-color: var(--accent); background: rgb(227 161 59 / .3); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
