@@ -32,6 +32,8 @@ YOUR SPACE. YOUR EVOLUTION.
 
 - Créativité : créations (matériel, étapes, progression, photo sur l'appareil), carnet d'inspiration, tutoriels de base.
 
+- Mon évolution : bilans jour, semaine, mois, graphique, réussites, propositions à valider, commentaire hebdomadaire.
+
 ## Contenus tiers
 Coran : [quran-json](https://github.com/risan/quran-json), CC BY-SA 4.0. Hadiths : [hadith-api](https://github.com/fawazahmed0/hadith-api).
 

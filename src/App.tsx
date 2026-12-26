@@ -10,6 +10,7 @@ import Wellbeing from './Wellbeing';
 import Sport from './Sport';
 import Money from './Money';
 import Creative from './Creative';
+import Evolution from './Evolution';
 import { Adhkar, Library, Quran } from './Spirit';
 import Languages, { dueCount } from './Languages';
 import { LANGS, Lang } from './langContent';
@@ -38,7 +39,7 @@ const PAGES = [
   { id: 'reglages', label: 'Réglages', icon: '⚙' },
 ];
 
-const HIDDEN: Record<string, string> = { prive: 'Espace privé', journal: 'Journal', bienetre: 'Bien-être', sport: 'Mouvement', argent: 'Argent', creativite: 'Créativité' };
+const HIDDEN: Record<string, string> = { prive: 'Espace privé', journal: 'Journal', bienetre: 'Bien-être', sport: 'Mouvement', argent: 'Argent', creativite: 'Créativité', evolution: 'Mon évolution' };
 
 // Adresses en « #/page » : compatibles avec GitHub Pages et le bouton retour d'Android.
 function usePage() {
@@ -310,6 +311,9 @@ export default function App() {
 
           {at('creativite') && <Creative data={data} update={update} />}
           {at('', 'organiser') && <a className="g wide link" href="#/creativite">Créativité et broderie 🧵</a>}
+
+          {at('evolution') && <Evolution data={data} now={now} update={update} />}
+          {at('', 'organiser') && <a className="g wide link" href="#/evolution">{now.getHours() >= 18 ? 'Mon bilan du soir 🌙' : 'Mon évolution 📈'}</a>}
 
           {at('prive') && <Private data={data} today={today} update={update} />}
           {(at('reglages') || faith('Prières')) && <a className="g wide link" href="#/prive">Espace privé 🔒</a>}
