@@ -34,6 +34,8 @@ YOUR SPACE. YOUR EVOLUTION.
 
 - Mon évolution : bilans jour, semaine, mois, graphique, réussites, propositions à valider, commentaire hebdomadaire.
 
+- Verre d'eau en 3D (Three.js) : niveau lié aux quantités, rotation, réfraction, glaçons, condensation, repère réglable, historique.
+
 ## Contenus tiers
 Coran : [quran-json](https://github.com/risan/quran-json), CC BY-SA 4.0. Hadiths : [hadith-api](https://github.com/fawazahmed0/hadith-api).
 

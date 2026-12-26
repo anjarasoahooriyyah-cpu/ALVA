@@ -39,6 +39,8 @@ export interface Data {
   creations: Creation[];
   inspirations: Inspiration[];
   weeklyNotes: Record<string, string>;
+  waterGoal: number;
+  waterIce: boolean;
   reading: { surah: number; verse: number } | null;
   quranProgress: Record<string, number>;
   quranNotes: Record<string, string>;
@@ -67,7 +69,7 @@ export interface Data {
 }
 
 export const EMPTY: Data = {
-  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], vault: null, journal: null, routines: [], routineLog: {}, checkins: {}, challenges: {}, workouts: [], moves: [], categories: CATEGORIES, budget: 0, savings: [], wishes: [], creations: [], inspirations: [], weeklyNotes: {}, reading: null, quranProgress: {}, quranNotes: {}, readLog: [], adhkar: {}, words: [], cards: {}, langLog: {}, lessons: {}, events: [], plans: {}, habits: [], habitLog: {}, projects: [], focus: [], grades: [], subjects: [], goal: null, sequences: [], sessions: [], looks: [], look: null, noClass: {}, swapWeek: false,
+  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], vault: null, journal: null, routines: [], routineLog: {}, checkins: {}, challenges: {}, workouts: [], moves: [], categories: CATEGORIES, budget: 0, savings: [], wishes: [], creations: [], inspirations: [], weeklyNotes: {}, waterGoal: 1500, waterIce: true, reading: null, quranProgress: {}, quranNotes: {}, readLog: [], adhkar: {}, words: [], cards: {}, langLog: {}, lessons: {}, events: [], plans: {}, habits: [], habitLog: {}, projects: [], focus: [], grades: [], subjects: [], goal: null, sequences: [], sessions: [], looks: [], look: null, noClass: {}, swapWeek: false,
   theme: { light: false, opacity: 0.35, violet: '#7b3fd1', accent: '#e3a13b' },
 };
 

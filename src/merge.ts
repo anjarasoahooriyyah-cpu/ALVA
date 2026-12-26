@@ -85,6 +85,8 @@ export function merge(base: Data, local: Data, remote: Data): Data {
     creations: items(base.creations, local.creations, remote.creations),
     inspirations: items(base.inspirations, local.inspirations, remote.inspirations),
     weeklyNotes: record(base.weeklyNotes, local.weeklyNotes, remote.weeklyNotes, value),
+    waterGoal: value(base.waterGoal, local.waterGoal, remote.waterGoal),
+    waterIce: value(base.waterIce, local.waterIce, remote.waterIce),
     sequences: items(base.sequences, local.sequences, remote.sequences),
     sessions: items(base.sessions, local.sessions, remote.sessions),
     looks: items(base.looks, local.looks, remote.looks),

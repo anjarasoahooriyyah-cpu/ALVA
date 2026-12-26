@@ -11,6 +11,7 @@ import Sport from './Sport';
 import Money from './Money';
 import Creative from './Creative';
 import Evolution from './Evolution';
+import Water from './Water';
 import { Adhkar, Library, Quran } from './Spirit';
 import Languages, { dueCount } from './Languages';
 import { LANGS, Lang } from './langContent';
@@ -23,8 +24,6 @@ import { planned } from './habits';
 import Times, { hm, ready, usePlace } from './Times';
 import { prayerTimes } from './prayer';
 import { useSync } from './sync';
-
-const GOAL = 1500;
 
 function Card({ title, wide, children }: { title: string; wide?: boolean; children: ReactNode }) {
   return <section className={wide ? 'g wide' : 'g'}><h2>{title}</h2>{children}</section>;
@@ -39,7 +38,7 @@ const PAGES = [
   { id: 'reglages', label: 'Réglages', icon: '⚙' },
 ];
 
-const HIDDEN: Record<string, string> = { prive: 'Espace privé', journal: 'Journal', bienetre: 'Bien-être', sport: 'Mouvement', argent: 'Argent', creativite: 'Créativité', evolution: 'Mon évolution' };
+const HIDDEN: Record<string, string> = { prive: 'Espace privé', journal: 'Journal', bienetre: 'Bien-être', sport: 'Mouvement', argent: 'Argent', creativite: 'Créativité', evolution: 'Mon évolution', eau: 'Eau' };
 
 // Adresses en « #/page » : compatibles avec GitHub Pages et le bouton retour d'Android.
 function usePage() {
@@ -82,10 +81,6 @@ export default function App() {
   const { theme } = data;
 
   useEffect(() => { document.body.classList.toggle('light', theme.light); }, [theme.light]);
-
-  const water = data.water[today] ?? [];
-  const total = water.reduce((a, b) => a + b, 0);
-  const setWater = (list: number[]) => update((d) => ({ water: { ...d.water, [today]: list } }));
 
   const done = data.prayers[today] ?? [];
   const togglePrayer = (name: string) => update((d) => {
@@ -166,20 +161,7 @@ export default function App() {
           </Card>
           )}
 
-          {at('') && (
-          <Card title="Eau">
-            <div className="water">
-              <div className="glass" role="img" aria-label={`${total} millilitres sur un repère de ${GOAL}`}><div style={{ height: `${Math.min(100, (total / GOAL) * 100)}%` }} /></div>
-              <div><div className="num">{total} ml</div><small>Repère : {GOAL}</small></div>
-            </div>
-            <button onClick={() => setWater([...water, 250])}>+ 1 verre</button>
-            <div className="two">
-              <button onClick={() => setWater([...water, 125])}>+ ½</button>
-              <button onClick={() => setWater([...water, 50])}>+ 50 ml</button>
-            </div>
-            <button disabled={!water.length} onClick={() => setWater(water.slice(0, -1))}>Annuler le dernier</button>
-          </Card>
-          )}
+          {at('', 'eau') && <Water data={data} today={today} full={page === 'eau'} update={update} />}
 
           {at('spiritualite') && <div className="tabs">{['Prières', 'Coran', 'Adhkar', 'Bibliothèque'].map((t) => <button key={t} aria-pressed={tab === t} onClick={() => { setTab(t); setOpen(undefined); }}>{t}</button>)}</div>}
           {faith('Prières') && <Times now={now} {...location_} />}
