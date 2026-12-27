@@ -44,4 +44,4 @@ grant all on public.alva_push_keys, public.alva_push_subs, public.alva_push_queu
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 select cron.schedule('alva-rappels', '* * * * *',
-  $$ select net.http_post(url := 'https://epgzocaxbnzhwaijttgv.supabase.co/functions/v1/rappels') $$);
+  $$ select net.http_post(url := 'https://epgzocaxbnzhwaijttgv.supabase.co/functions/v1/rappelss') $$);

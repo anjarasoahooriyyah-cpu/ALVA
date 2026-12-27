@@ -5,7 +5,7 @@ import { dayKey } from './logic';
 import type { Place } from './prayer';
 import type { Data } from './store';
 
-const SERVER = 'https://epgzocaxbnzhwaijttgv.supabase.co/functions/v1/rappels';
+const SERVER = 'https://epgzocaxbnzhwaijttgv.supabase.co/functions/v1/rappelss';
 const KEY = 'alva-push';
 const read = () => { try { return localStorage.getItem(KEY) ?? ''; } catch { return ''; } };
 const bytes = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
