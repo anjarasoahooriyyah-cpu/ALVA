@@ -31,3 +31,13 @@ self.addEventListener('fetch', (event) => {
     }
   })());
 });
+// Toucher un rappel ouvre la page concernée.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL(`./#/${event.notification.data ?? ''}`, self.registration.scope).href;
+  event.waitUntil((async () => {
+    const [open] = await self.clients.matchAll({ type: 'window' });
+    if (open) { await open.navigate(url).catch(() => {}); return open.focus(); }
+    return self.clients.openWindow(url);
+  })());
+});

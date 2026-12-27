@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import type { Sequence } from './dhikr';
 import type { Sealed } from './vault';
+import { DEFAULTS, Notify } from './notify';
 import type { Creation, Inspiration } from './creative';
 import { CATEGORIES, Move, Saving, Wish } from './money';
 import type { Checkin, Routine, Workout } from './wellbeing';
@@ -41,6 +42,7 @@ export interface Data {
   weeklyNotes: Record<string, string>;
   waterGoal: number;
   waterIce: boolean;
+  notify: Notify;
   reading: { surah: number; verse: number } | null;
   quranProgress: Record<string, number>;
   quranNotes: Record<string, string>;
@@ -69,7 +71,7 @@ export interface Data {
 }
 
 export const EMPTY: Data = {
-  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], vault: null, journal: null, routines: [], routineLog: {}, checkins: {}, challenges: {}, workouts: [], moves: [], categories: CATEGORIES, budget: 0, savings: [], wishes: [], creations: [], inspirations: [], weeklyNotes: {}, waterGoal: 1500, waterIce: true, reading: null, quranProgress: {}, quranNotes: {}, readLog: [], adhkar: {}, words: [], cards: {}, langLog: {}, lessons: {}, events: [], plans: {}, habits: [], habitLog: {}, projects: [], focus: [], grades: [], subjects: [], goal: null, sequences: [], sessions: [], looks: [], look: null, noClass: {}, swapWeek: false,
+  version: 1, water: {}, sign: {}, prayers: {}, prayerPause: false, tasbih: {}, homework: [], vault: null, journal: null, routines: [], routineLog: {}, checkins: {}, challenges: {}, workouts: [], moves: [], categories: CATEGORIES, budget: 0, savings: [], wishes: [], creations: [], inspirations: [], weeklyNotes: {}, waterGoal: 1500, waterIce: true, notify: DEFAULTS, reading: null, quranProgress: {}, quranNotes: {}, readLog: [], adhkar: {}, words: [], cards: {}, langLog: {}, lessons: {}, events: [], plans: {}, habits: [], habitLog: {}, projects: [], focus: [], grades: [], subjects: [], goal: null, sequences: [], sessions: [], looks: [], look: null, noClass: {}, swapWeek: false,
   theme: { light: false, opacity: 0.35, violet: '#7b3fd1', accent: '#e3a13b' },
 };
 
@@ -87,7 +89,7 @@ export function parseData(text: string): Data {
     if (Array.isArray(ref) ? !Array.isArray(v) : isObject(ref) ? !isObject(v) : typeof v !== typeof ref) throw new Error('format');
   }
   const data = raw as Partial<Data>;
-  return { ...EMPTY, ...data, theme: { ...EMPTY.theme, ...data.theme } };
+  return { ...EMPTY, ...data, theme: { ...EMPTY.theme, ...data.theme }, notify: { ...DEFAULTS, ...data.notify, on: { ...DEFAULTS.on, ...data.notify?.on }, times: { ...DEFAULTS.times, ...data.notify?.times } } };
 }
 
 function load(): { data: Data; broken: boolean } {

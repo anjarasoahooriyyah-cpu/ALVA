@@ -12,6 +12,8 @@ import Money from './Money';
 import Creative from './Creative';
 import Evolution from './Evolution';
 import Water from './Water';
+import Reminders, { Due, useReminders } from './Reminders';
+import { reminders } from './notify';
 import { Adhkar, Library, Quran } from './Spirit';
 import Languages, { dueCount } from './Languages';
 import { LANGS, Lang } from './langContent';
@@ -38,7 +40,7 @@ const PAGES = [
   { id: 'reglages', label: 'Réglages', icon: '⚙' },
 ];
 
-const HIDDEN: Record<string, string> = { prive: 'Espace privé', journal: 'Journal', bienetre: 'Bien-être', sport: 'Mouvement', argent: 'Argent', creativite: 'Créativité', evolution: 'Mon évolution', eau: 'Eau' };
+const HIDDEN: Record<string, string> = { prive: 'Espace privé', journal: 'Journal', bienetre: 'Bien-être', sport: 'Mouvement', argent: 'Argent', creativite: 'Créativité', evolution: 'Mon évolution', eau: 'Eau', rappels: 'Rappels' };
 
 // Adresses en « #/page » : compatibles avec GitHub Pages et le bouton retour d'Android.
 function usePage() {
@@ -78,6 +80,9 @@ export default function App() {
   const at = (...ids: string[]) => ids.includes(page);
   useEffect(() => { if (cloud.recovery) location.hash = '#/reglages'; }, [cloud.recovery]);
   const today = dayKey(now);
+  useReminders(data, location_.place, now);
+  const clock = now.toTimeString().slice(0, 5);
+  const dueNow = page === '' ? reminders(data, location_.place, now).filter((r) => r.show && r.show <= clock).slice(-3) : [];
   const { theme } = data;
 
   useEffect(() => { document.body.classList.toggle('light', theme.light); }, [theme.light]);
@@ -140,6 +145,10 @@ export default function App() {
         </header>
 
         <div className="grid">
+          {dueNow.length > 0 && <Card title="Rappels" wide><Due list={dueNow} /></Card>}
+          {at('rappels') && <Reminders data={data} place={location_.place} now={now} update={update} />}
+          {at('reglages') && <a className="g wide link" href="#/rappels">Rappels et notifications 🔔</a>}
+
           {at('', 'ecole') && (
           <Card title="Ma journée" wide>
             {off || !day ? <div className="big">Pas de cours</div> : (
