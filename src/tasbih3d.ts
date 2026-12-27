@@ -79,7 +79,7 @@ export function createTasbih(host: HTMLElement, onBead: () => void) {
     frame = requestAnimationFrame(() => {
       frame = 0;
       position += (target - position) * 0.22;
-      if (still.matches || Math.abs(target - position) < 0.005) position = target;
+      if ((still.matches || document.body.classList.contains('calm')) || Math.abs(target - position) < 0.005) position = target;
       place();
       renderer.render(scene, camera);
       if (position !== target) draw();

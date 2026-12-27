@@ -12,6 +12,9 @@ import Money from './Money';
 import Creative from './Creative';
 import Evolution from './Evolution';
 import Water from './Water';
+import Personalize from './Personalize';
+import { Widget, ordered, width } from './layout';
+import { channels } from './themes';
 import Reminders, { Due, useReminders } from './Reminders';
 import { reminders } from './notify';
 import { usePush } from './push';
@@ -41,7 +44,7 @@ const PAGES = [
   { id: 'reglages', label: 'Réglages', icon: '⚙' },
 ];
 
-const HIDDEN: Record<string, string> = { prive: 'Espace privé', journal: 'Journal', bienetre: 'Bien-être', sport: 'Mouvement', argent: 'Argent', creativite: 'Créativité', evolution: 'Mon évolution', eau: 'Eau', rappels: 'Rappels' };
+const HIDDEN: Record<string, string> = { prive: 'Espace privé', journal: 'Journal', bienetre: 'Bien-être', sport: 'Mouvement', argent: 'Argent', creativite: 'Créativité', evolution: 'Mon évolution', eau: 'Eau', rappels: 'Rappels', perso: 'Personnalisation' };
 
 // Adresses en « #/page » : compatibles avec GitHub Pages et le bouton retour d'Android.
 function usePage() {
@@ -81,13 +84,24 @@ export default function App() {
   const at = (...ids: string[]) => ids.includes(page);
   useEffect(() => { if (cloud.recovery) location.hash = '#/reglages'; }, [cloud.recovery]);
   const today = dayKey(now);
+  // Sur l'Accueil, chaque widget suit l'ordre et la taille choisis.
+  const order = ordered(data.layout);
+  const slot = (id: Widget, node: ReactNode) => {
+    if (page !== '') return node;
+    if (data.layout.hidden.includes(id)) return null;
+    return <div className={width(data.layout, id) === 2 ? 'slot wide' : 'slot'} style={{ order: order.indexOf(id) + 1 }}>{node}</div>;
+  };
   const push = usePush(data, location_.place, now, cloud.session?.user.id);
   useReminders(data, location_.place, now, push.active);
   const clock = now.toTimeString().slice(0, 5);
   const dueNow = page === '' ? reminders(data, location_.place, now).filter((r) => r.show && r.show <= clock).slice(-3) : [];
   const { theme } = data;
 
-  useEffect(() => { document.body.classList.toggle('light', theme.light); }, [theme.light]);
+  useEffect(() => {
+    document.body.classList.toggle('light', theme.light);
+    document.body.classList.toggle('calm', !!theme.calm);
+    document.body.style.background = theme.ground ?? '';
+  }, [theme.light, theme.calm, theme.ground]);
 
   const done = data.prayers[today] ?? [];
   const togglePrayer = (name: string) => update((d) => {
@@ -132,8 +146,8 @@ export default function App() {
     input.value = '';
   }
 
-  const setTheme = (t: Partial<Data['theme']>) => update((d) => ({ theme: { ...d.theme, ...t } }));
-  const style = { '--opacity': theme.opacity, '--violet': theme.violet, '--accent': theme.accent } as CSSProperties;
+  const rgb = theme.panel && channels(theme.panel).join(' ');
+  const style = { '--opacity': theme.opacity, '--violet': theme.violet, '--accent': theme.accent, ...(theme.ground && { '--ground': theme.ground }), ...(rgb && { '--tint': rgb }), ...(theme.ink && { '--soft': theme.ink, color: theme.ink }) } as CSSProperties;
 
   return (
     <div className="app" style={style}>
@@ -148,10 +162,13 @@ export default function App() {
 
         <div className="grid">
           {dueNow.length > 0 && <Card title="Rappels" wide><Due list={dueNow} /></Card>}
+          {at('perso') && <Personalize data={data} pages={PAGES} update={update} />}
+          {at('reglages') && <a className="g wide link" href="#/perso">Personnaliser ALVA 🎨</a>}
+          {at('') && <a className="g wide link last" href="#/perso">Organiser mon Accueil</a>}
           {at('rappels') && <Reminders data={data} place={location_.place} now={now} push={push} update={update} />}
           {at('reglages') && <a className="g wide link" href="#/rappels">Rappels et notifications 🔔</a>}
 
-          {at('', 'ecole') && (
+          {at('', 'ecole') && slot('journee', (
           <Card title="Ma journée" wide>
             {off || !day ? <div className="big">Pas de cours</div> : (
               <>
@@ -170,9 +187,9 @@ export default function App() {
               </button>
             )}
           </Card>
-          )}
+          ))}
 
-          {at('', 'eau') && <Water data={data} today={today} full={page === 'eau'} update={update} />}
+          {at('', 'eau') && slot('eau', <Water data={data} today={today} full={page === 'eau'} update={update} />)}
 
           {at('spiritualite') && <div className="tabs">{['Prières', 'Coran', 'Adhkar', 'Bibliothèque'].map((t) => <button key={t} aria-pressed={tab === t} onClick={() => { setTab(t); setOpen(undefined); }}>{t}</button>)}</div>}
           {faith('Prières') && <Times now={now} {...location_} />}
@@ -181,7 +198,7 @@ export default function App() {
           {faith('Adhkar') && <Adhkar data={data} today={today} now={now} update={update} />}
           {faith('Bibliothèque') && <Library today={today} read={(surah, verse) => { setOpen({ surah, verse }); setTab('Coran'); scrollTo(0, 0); }} />}
 
-          {at('') && (
+          {at('') && slot('tasbih', (
           <Card title="Tasbih">
             <div className="big">{count}</div>
             <small>{count >= 33 ? `${Math.floor(count / 33)} × 33 atteint` : 'Repère : 33'}</small>
@@ -189,9 +206,9 @@ export default function App() {
             <button disabled={!count} onClick={() => confirm('Remettre le compteur du jour à zéro ?') && update((d) => ({ tasbih: { ...d.tasbih, [today]: 0 } }))}>Remettre à zéro</button>
             <a className="link" href="#/spiritualite">Tasbih 3D</a>
           </Card>
-          )}
+          ))}
 
-          {(at('') || faith('Prières')) && (
+          {(at('') || faith('Prières')) && slot('prieres', (
           <Card title="Prières" wide>
             <div className="five">
               {PRAYERS.map((p) => (
@@ -204,17 +221,17 @@ export default function App() {
               {data.prayerPause ? 'Reprendre le suivi' : 'Mettre en pause'}
             </button>
           </Card>
-          )}
+          ))}
 
           {at('langues') && <Languages data={data} now={now} update={update} />}
-          {at('') && (
+          {at('') && slot('langues', (
           <Card title="Langues" wide>
             {(Object.keys(LANGS) as Lang[]).map((l) => <div className="row" key={l}><span>{LANGS[l].label}</span><small>{dueCount(data, l, today)} mot(s) à revoir</small></div>)}
             <a className="link" href="#/langues">Réviser</a>
           </Card>
-          )}
+          ))}
 
-          {at('', 'langues') && (
+          {at('', 'langues') && slot('signes', (
           <Card title="Langue des signes" wide>
             <div className="seven">
               {week.map((d) => {
@@ -230,9 +247,9 @@ export default function App() {
             </div>
             <small>Touche un jour pour le cocher ou le décocher.</small>
           </Card>
-          )}
+          ))}
 
-          {at('') && (
+          {at('') && slot('afaire', (
           <Card title="À faire" wide>
             {!homework.some((h) => !h.done) && <small>Aucun devoir en attente.</small>}
             {homework.filter((h) => !h.done).slice(0, 3).map((h) => (
@@ -240,7 +257,7 @@ export default function App() {
             ))}
             <a className="link" href="#/ecole">Gérer mes devoirs</a>
           </Card>
-          )}
+          ))}
 
           {at('ecole') && (
           <Card title="Devoirs" wide>
@@ -277,36 +294,36 @@ export default function App() {
           {at('organiser') && <Projects data={data} today={today} update={update} />}
           <Focus data={data} now={now} hidden={page !== 'organiser'} update={update} />
 
-          {at('') && data.habits.some((h) => planned(h, now)) && (
+          {at('') && data.habits.some((h) => planned(h, now)) && slot('habitudes', (
           <Card title="Habitudes du jour" wide>
             {data.habits.filter((h) => planned(h, now)).map((h) => (
               <label key={h.id}><input type="checkbox" checked={!!data.habitLog[today]?.includes(h.id)} onChange={() => toggleHabit(update, today, h.id)} />{h.name}</label>
             ))}
           </Card>
-          )}
-          {at('') && data.projects.some((p) => p.status === 'doing') && (
+          ))}
+          {at('') && data.projects.some((p) => p.status === 'doing') && slot('projets', (
           <Card title="Projets en cours" wide>
             {data.projects.filter((p) => p.status === 'doing').map((p) => <div className="row" key={p.id}><span>{p.name}</span><em>{progress(p)} %</em></div>)}
             <a className="link" href="#/organiser">Voir mes projets</a>
           </Card>
-          )}
+          ))}
 
           {at('journal') && <Journal data={data} today={today} update={update} />}
-          {at('', 'organiser', 'reglages') && <a className="g wide link" href="#/journal">Mon journal 📔</a>}
+          {at('', 'organiser', 'reglages') && slot('journal', <a className="g wide link" href="#/journal">Mon journal 📔</a>)}
 
           {at('bienetre') && <Wellbeing data={data} now={now} update={update} />}
           {at('sport') && <Sport data={data} now={now} update={update} />}
-          {at('', 'organiser') && <a className="g link" href="#/bienetre">Bien-être 🌸</a>}
-          {at('', 'organiser') && <a className="g link" href="#/sport">Mouvement 🚶</a>}
+          {at('', 'organiser') && slot('bienetre', <a className="g link" href="#/bienetre">Bien-être 🌸</a>)}
+          {at('', 'organiser') && slot('sport', <a className="g link" href="#/sport">Mouvement 🚶</a>)}
 
           {at('argent') && <Money data={data} today={today} update={update} />}
-          {at('', 'organiser') && <a className="g wide link" href="#/argent">Argent et économies 💰</a>}
+          {at('', 'organiser') && slot('argent', <a className="g wide link" href="#/argent">Argent et économies 💰</a>)}
 
           {at('creativite') && <Creative data={data} update={update} />}
-          {at('', 'organiser') && <a className="g wide link" href="#/creativite">Créativité et broderie 🧵</a>}
+          {at('', 'organiser') && slot('creativite', <a className="g wide link" href="#/creativite">Créativité et broderie 🧵</a>)}
 
           {at('evolution') && <Evolution data={data} now={now} update={update} />}
-          {at('', 'organiser') && <a className="g wide link" href="#/evolution">{now.getHours() >= 18 ? 'Mon bilan du soir 🌙' : 'Mon évolution 📈'}</a>}
+          {at('', 'organiser') && slot('evolution', <a className="g wide link" href="#/evolution">{now.getHours() >= 18 ? 'Mon bilan du soir 🌙' : 'Mon évolution 📈'}</a>)}
 
           {at('prive') && <Private data={data} today={today} update={update} />}
           {(at('reglages') || faith('Prières')) && <a className="g wide link" href="#/prive">Espace privé 🔒</a>}
@@ -315,14 +332,6 @@ export default function App() {
 
           {at('reglages') && (
           <Card title="Réglages" wide>
-            <label><input type="checkbox" checked={theme.light} onChange={(e) => setTheme({ light: e.target.checked })} /> Mode clair</label>
-            <label className="stack">Transparence du verre
-              <input type="range" min="0.15" max="0.75" step="0.05" value={theme.opacity} onChange={(e) => setTheme({ opacity: Number(e.target.value) })} />
-            </label>
-            <div className="two">
-              <label>Violet <input type="color" value={theme.violet} onChange={(e) => setTheme({ violet: e.target.value })} /></label>
-              <label>Ambre <input type="color" value={theme.accent} onChange={(e) => setTheme({ accent: e.target.value })} /></label>
-            </div>
             <button onClick={() => update((d) => ({ swapWeek: !d.swapWeek }))}>Corriger la semaine A/B</button>
             <div className="two">
               <button onClick={exportData}>Exporter mes données</button>
@@ -336,7 +345,7 @@ export default function App() {
       </main>
       <nav aria-label="Pages">
         {PAGES.map((x) => (
-          <a key={x.id} href={`#/${x.id}`} aria-current={page === x.id ? 'page' : undefined}><span aria-hidden="true">{x.icon}</span>{x.label}</a>
+          <a key={x.id} href={`#/${x.id}`} aria-current={page === x.id ? 'page' : undefined}><span aria-hidden="true">{data.icons[x.id || 'accueil'] ?? x.icon}</span>{x.label}</a>
         ))}
       </nav>
     </div>

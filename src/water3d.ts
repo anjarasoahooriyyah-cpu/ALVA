@@ -124,7 +124,7 @@ export function createGlass(host: HTMLElement) {
       last = now; time += dt;
       level += (goal - level) * Math.min(1, dt * 4);
       wave *= Math.exp(-dt * 1.3);
-      if (still.matches) { level = goal; wave = 0; }
+      if ((still.matches || document.body.classList.contains('calm'))) { level = goal; wave = 0; }
       if (Math.abs(goal - level) < 0.002) level = goal;
       if (wave < 0.003) wave = 0;
       shape();
@@ -132,13 +132,16 @@ export function createGlass(host: HTMLElement) {
       if (wave || level !== goal) draw(); else last = 0;
     });
   }
-  const stir = (amount: number) => { if (!still.matches) wave = Math.min(0.14, wave + amount); draw(); };
+  const stir = (amount: number) => { if (!(still.matches || document.body.classList.contains('calm'))) wave = Math.min(0.14, wave + amount); draw(); };
 
   const resize = new ResizeObserver(() => {
     const { clientWidth: w, clientHeight: h } = host;
     if (!w || !h) return;
     renderer.setSize(w, h);
     camera.aspect = w / h;
+    // Dans un widget étroit, reculer pour voir le verre en entier.
+    camera.position.set(0, 1.9, 9.6).multiplyScalar(Math.max(1, 0.96 / camera.aspect));
+    camera.lookAt(0, -0.1, 0);
     camera.updateProjectionMatrix();
     draw();
   });
