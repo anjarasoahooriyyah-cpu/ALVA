@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CATEGORIES, Cat, Notify, Reminder, Timed, reminders } from './notify';
+import type { usePush } from './push';
 import { dayKey } from './logic';
 import type { Place } from './prayer';
 import type { Data } from './store';
@@ -15,9 +16,10 @@ async function notify(r: { id: string; text: string; page: string }) {
 }
 
 /** Envoie les rappels arrivés à l'heure tant qu'ALVA tourne (ouverte ou en arrière-plan). */
-export function useReminders(data: Data, place: Place | null, now: Date) {
+export function useReminders(data: Data, place: Place | null, now: Date, server: boolean) {
   useEffect(() => {
-    if (!supported() || Notification.permission !== 'granted') return;
+    // Quand le serveur envoie les rappels, ne pas les envoyer une deuxième fois.
+    if (server || !supported() || Notification.permission !== 'granted') return;
     const today = dayKey(now), time = clock(now), recent = clock(new Date(now.getTime() - 30 * 60000));
     let seen: string[] = [];
     try { seen = JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { /* repart de zéro */ }
@@ -26,16 +28,16 @@ export function useReminders(data: Data, place: Place | null, now: Date) {
     if (!due.length) return;
     try { localStorage.setItem(KEY, JSON.stringify([...seen.filter((s) => s.startsWith(today)), ...due.map((r) => r.id)])); } catch { return; }
     due.forEach((r) => notify(r).catch(() => {}));
-  }, [data, place, now]);
+  }, [data, place, now, server]);
 }
 
 export function Due({ list }: { list: Reminder[] }) {
   return <>{list.map((r) => <a className="row link" key={r.id} href={`#/${r.page}`}><span>{r.text}</span><small>{r.show}</small></a>)}</>;
 }
 
-interface Props { data: Data; place: Place | null; now: Date; update: (fn: (d: Data) => Partial<Data>) => void }
+interface Props { data: Data; place: Place | null; now: Date; push: ReturnType<typeof usePush>; update: (fn: (d: Data) => Partial<Data>) => void }
 
-export default function Reminders({ data, place, now, update }: Props) {
+export default function Reminders({ data, place, now, push, update }: Props) {
   const [permission, setPermission] = useState(supported() ? Notification.permission : 'denied');
   const [message, setMessage] = useState('');
   const n = data.notify;
@@ -58,7 +60,20 @@ export default function Reminders({ data, place, now, update }: Props) {
           : permission === 'denied' ? <div>Notifications bloquées. Autorise-les dans les réglages du navigateur ou de l'application.</div>
           : <button onClick={allow}>Autoriser les notifications</button>}
         {message && <p role="status">{message}</p>}
-        <small>Pour l'instant, ALVA ne peut envoyer un rappel que lorsqu'elle est ouverte ou en arrière-plan. Si Android la ferme, le rappel n'arrive pas : ne compte pas sur elle pour te réveiller ou pour une échéance importante.</small>
+      </section>
+
+      <section className="g wide">
+        <h2>Même quand ALVA est fermée</h2>
+        {!push.signedIn ? <div>Connecte-toi à ton compte dans <a href="#/reglages">Réglages</a> pour l'activer.</div>
+          : push.active ? (
+            <>
+              <div>Activé sur cet appareil.</div>
+              <button onClick={push.test}>Essai depuis le serveur</button>
+              <button onClick={push.disable}>Désactiver</button>
+            </>
+          ) : <button onClick={push.enable} disabled={!supported()}>Activer sur cet appareil</button>}
+        {push.message && <p role="status">{push.message}</p>}
+        <small>Sans cette option, un rappel n'arrive que si ALVA est ouverte ou en arrière-plan. Avec elle, le texte des rappels des 7 prochains jours est enregistré dans ton compte : ouvre ALVA au moins une fois par semaine. Il faut internet, l'heure peut varier d'une à deux minutes, et ce n'est pas un réveil.</small>
       </section>
 
       <section className="g wide">

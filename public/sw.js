@@ -41,3 +41,9 @@ self.addEventListener('notificationclick', (event) => {
     return self.clients.openWindow(url);
   })());
 });
+// Rappel envoyé par le serveur, même quand ALVA est fermée.
+self.addEventListener('push', (event) => {
+  let r = {};
+  try { r = event.data.json(); } catch { /* message vide */ }
+  event.waitUntil(self.registration.showNotification('ALVA', { body: r.body ?? 'Tu as un rappel.', tag: r.tag, icon: './icon-192.png', data: r.page }));
+});

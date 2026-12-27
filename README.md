@@ -36,7 +36,7 @@ YOUR SPACE. YOUR EVOLUTION.
 
 - Verre d'eau en 3D (Three.js) : niveau lié aux quantités, rotation, réfraction, glaçons, condensation, repère réglable, historique.
 
-- Rappels : par catégorie et par jour, silence pendant les cours et la nuit. Envoyés seulement quand l'application est ouverte ou en arrière-plan (pas encore de serveur d'envoi).
+- Rappels : par catégorie et par jour, silence pendant les cours et la nuit. Pour les recevoir application fermée : lancer `supabase/rappels.sql`, déployer la fonction `supabase/rappels.ts` sous le nom `rappels` (vérification JWT désactivée), puis activer l'option dans l'application.
 
 ## Contenus tiers
 Coran : [quran-json](https://github.com/risan/quran-json), CC BY-SA 4.0. Hadiths : [hadith-api](https://github.com/fawazahmed0/hadith-api).

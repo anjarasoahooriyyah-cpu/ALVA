@@ -14,6 +14,7 @@ import Evolution from './Evolution';
 import Water from './Water';
 import Reminders, { Due, useReminders } from './Reminders';
 import { reminders } from './notify';
+import { usePush } from './push';
 import { Adhkar, Library, Quran } from './Spirit';
 import Languages, { dueCount } from './Languages';
 import { LANGS, Lang } from './langContent';
@@ -80,7 +81,8 @@ export default function App() {
   const at = (...ids: string[]) => ids.includes(page);
   useEffect(() => { if (cloud.recovery) location.hash = '#/reglages'; }, [cloud.recovery]);
   const today = dayKey(now);
-  useReminders(data, location_.place, now);
+  const push = usePush(data, location_.place, now, cloud.session?.user.id);
+  useReminders(data, location_.place, now, push.active);
   const clock = now.toTimeString().slice(0, 5);
   const dueNow = page === '' ? reminders(data, location_.place, now).filter((r) => r.show && r.show <= clock).slice(-3) : [];
   const { theme } = data;
@@ -146,7 +148,7 @@ export default function App() {
 
         <div className="grid">
           {dueNow.length > 0 && <Card title="Rappels" wide><Due list={dueNow} /></Card>}
-          {at('rappels') && <Reminders data={data} place={location_.place} now={now} update={update} />}
+          {at('rappels') && <Reminders data={data} place={location_.place} now={now} push={push} update={update} />}
           {at('reglages') && <a className="g wide link" href="#/rappels">Rappels et notifications 🔔</a>}
 
           {at('', 'ecole') && (
